@@ -1399,3 +1399,14 @@ function togglePassword(inputId, btn) {
                <circle cx="12" cy="12" r="3"/>
            </svg>`;
 }
+
+/* ================= ĐÓNG / MỞ HƯỚNG DẪN TẠI MÀN HÌNH ĐĂNG NHẬP ================= */
+function toggleLoginGuide(show) {
+    const modal = document.getElementById("login-guide-modal");
+    if (!modal) return;
+    if (show) {
+        modal.classList.add("open");
+    } else {
+        modal.classList.remove("open");
+    }
+}

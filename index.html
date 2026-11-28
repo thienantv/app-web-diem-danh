@@ -32,6 +32,7 @@
     <div id="toast"></div>
 
     <!-- 1. MÀN HÌNH ĐĂNG NHẬP -->
+    <!-- 1. MÀN HÌNH ĐĂNG NHẬP -->
     <div id="login-screen">
         <form class="login-card" onsubmit="event.preventDefault(); handleLogin();">
             <div class="login-logo">
@@ -59,7 +60,72 @@
             <button type="submit" id="btn-login-submit" class="btn btn-primary" style="margin-top: 8px;">
                 Đăng nhập
             </button>
+
+            <!-- NÚT MỞ HƯỚNG DẪN SỬ DỤNG -->
+            <div style="text-align: center; margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--border);">
+                <button type="button" class="btn-help-link" onclick="toggleLoginGuide(true)">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+                        <line x1="12" y1="17" x2="12.01" y2="17" />
+                    </svg>
+                    <span>Hướng dẫn sử dụng & Cài đặt ứng dụng</span>
+                </button>
+            </div>
         </form>
+    </div>
+
+    <!-- MODAL HƯỚNG DẪN SỬ DỤNG TẠI TRANG ĐĂNG NHẬP -->
+    <div class="modal-backdrop" id="login-guide-modal" style="z-index: 120;" onclick="if(event.target === this) toggleLoginGuide(false)">
+        <div class="modal-sheet" style="max-height: 85dvh;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border);">
+                <h3 style="font-size: 16px; font-weight: 700; color: var(--primary);">Hướng Dẫn Sử Dụng</h3>
+                <button type="button" class="btn-icon" onclick="toggleLoginGuide(false)">✕</button>
+            </div>
+
+            <div class="guide-content">
+                <!-- Mục 1 -->
+                <div class="guide-section">
+                    <div class="guide-title">1. Tài khoản & Đăng nhập</div>
+                    <ul class="guide-list">
+                        <li>Sử dụng <strong>Tên đăng nhập</strong> và <strong>Mật khẩu</strong> do Quản trị viên (Admin) cấp để đăng nhập.</li>
+                        <li>Hệ thống tự động ghi nhớ phiên đăng nhập trên thiết bị cho các lần mở sau (trừ khi bạn bấm nút <strong>Đăng xuất</strong>).</li>
+                        <li>Nếu quên mật khẩu, vui lòng liên hệ Quản trị viên (Admin) để được cấp lại.</li>
+                    </ul>
+                </div>
+
+                <!-- Mục 2 -->
+                <div class="guide-section">
+                    <div class="guide-title">2. Dành cho Thành viên (User)</div>
+                    <ul class="guide-list">
+                        <li><strong>Thẻ Điểm Danh (Mã QR):</strong> Dùng mã QR cá nhân để điểm danh khi tham gia Họp, Sinh hoạt, Việc chung. Có thể bấm <strong>Tải ảnh thẻ QR về máy</strong> để dùng khi không có mạng.</li>
+                        <li><strong>Cá nhân & Lịch sử:</strong> Xem/chỉnh sửa thông tin, đổi mật khẩu, cập nhật ảnh đại diện và theo dõi bảng lịch sử điểm danh của bản thân.</li>
+                    </ul>
+                </div>
+
+                <!-- Mục 3 -->
+                <div class="guide-section">
+                    <div class="guide-title">3. Dành cho Quản lý điểm danh (Manager)</div>
+                    <ul class="guide-list">
+                        <li><strong>Điểm danh:</strong> Chọn đúng hoạt động (Họp / Sinh hoạt / Việc chung), sau đó dùng camera <strong>Quét mã QR</strong> hoặc chuyển sang tab <strong>Điểm danh tay</strong> để tích chọn.</li>
+                        <li><strong>Thống kê:</strong> Xem tổng số buổi tham gia và bấm vào từng thành viên để kiểm tra chi tiết từng ngày.</li>
+                    </ul>
+                </div>
+
+                <!-- Mục 4 -->
+                <div class="guide-section" style="margin-bottom: 0;">
+                    <div class="guide-title">4. Mẹo cài ra màn hình chính (như App)</div>
+                    <ul class="guide-list">
+                        <li><strong>iPhone (Safari):</strong> Bấm biểu tượng <strong>Chia sẻ</strong> (ô vuông có mũi tên lên) → chọn <strong>Thêm vào MH chính</strong>.</li>
+                        <li><strong>Android (Chrome):</strong> Bấm biểu tượng <strong>Chia sẻ</strong> (ô vuông có mũi tên lên) → chọn <strong>Cài đặt ứng dụng</strong> (hoặc <strong>Thêm vào màn hình chính</strong>).</li>
+                    </ul>
+                </div>
+            </div>
+
+            <button type="button" class="btn btn-primary" style="margin-top: 16px;" onclick="toggleLoginGuide(false)">
+                Đã hiểu
+            </button>
+        </div>
     </div>
 
     <!-- HEADER CHÍNH -->
