@@ -1414,9 +1414,16 @@ function toggleLoginGuide(show) {
 /* ================= TỰ ĐỘNG ĐÓNG MODAL KHI NHẤN RA KHOẢNG TRỐNG ================= */
 window.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
-        // Dùng pointerdown/click kiểm tra đúng vùng nền tối bên ngoài hộp thoại
+        let downOnBackdrop = false;
+
+        backdrop.addEventListener("pointerdown", (e) => {
+            // Chỉ đánh dấu true nếu điểm chạm bắt đầu chính xác ở vùng nền tối bên ngoài
+            downOnBackdrop = (e.target === backdrop);
+        });
+
         backdrop.addEventListener("click", (e) => {
-            if (e.target !== backdrop) return;
+            if (!downOnBackdrop || e.target !== backdrop) return;
+            downOnBackdrop = false;
 
             if (backdrop.id === "user-modal") closeUserModal();
             else if (backdrop.id === "crop-modal") closeCropModal();
