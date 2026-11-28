@@ -718,6 +718,7 @@ body {
 }
 
 /* ================= MODAL NỔI CHÍNH GIỮA MÀN HÌNH ================= */
+/* ================= MODAL NỔI CHÍNH GIỮA MÀN HÌNH ================= */
 .modal-backdrop {
     position: fixed;
     inset: 0;
@@ -728,11 +729,29 @@ body {
     align-items: center;
     justify-content: center;
     padding: 16px;
+    overscroll-behavior: contain; /* Ngăn cuộn xuyên xuống nền dưới */
+    touch-action: none;           /* Chặn thao tác chạm trên lớp nền tối */
 }
 
 .modal-backdrop.open {
     display: flex;
     animation: fadeInBackdrop 0.18s ease-out;
+}
+
+/* Cho phép chạm & cuộn bình thường bên trong hộp thoại */
+.modal-sheet,
+.crop-card {
+    touch-action: auto;
+    overscroll-behavior: contain;
+}
+
+/* Khóa hoàn toàn tương tác & cuộn ở trang nền bên dưới khi có bất kỳ Modal nào đang mở */
+body:has(.modal-backdrop.open) .main-container,
+body:has(.modal-backdrop.open) .bottom-nav,
+body:has(.modal-backdrop.open) .app-header,
+body:has(.modal-backdrop.open) .scroll-top-btn {
+    pointer-events: none;
+    overflow: hidden;
 }
 
 .modal-sheet {

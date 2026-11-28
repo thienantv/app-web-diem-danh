@@ -1410,3 +1410,18 @@ function toggleLoginGuide(show) {
         modal.classList.remove("open");
     }
 }
+
+/* ================= TỰ ĐỘNG ĐÓNG MODAL KHI NHẤN RA KHOẢNG TRỐNG ================= */
+window.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
+        // Dùng pointerdown/click kiểm tra đúng vùng nền tối bên ngoài hộp thoại
+        backdrop.addEventListener("click", (e) => {
+            if (e.target !== backdrop) return;
+
+            if (backdrop.id === "user-modal") closeUserModal();
+            else if (backdrop.id === "crop-modal") closeCropModal();
+            else if (backdrop.id === "member-stats-modal") closeMemberStatsModal();
+            else backdrop.classList.remove("open");
+        });
+    });
+});
