@@ -1,4 +1,4 @@
-const CACHE_NAME = "diemdanh-pwa-v5";
+const CACHE_NAME = "diemdanh-pwa-v6";
 const ASSETS = [
   "./",
   "./index.html",
