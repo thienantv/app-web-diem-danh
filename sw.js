@@ -1,4 +1,4 @@
-const CACHE_NAME = "diemdanh-pwa-auto";
+const CACHE_NAME = "diemdanh-pwa-auto-v2";
 const ASSETS = [
   "./",
   "./index.html",
@@ -10,7 +10,6 @@ const ASSETS = [
   "./images/bg_church.jpg"
 ];
 
-// 1. Cài đặt và lưu bộ khung ban đầu
 self.addEventListener("install", (e) => {
   e.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
@@ -18,7 +17,6 @@ self.addEventListener("install", (e) => {
   self.skipWaiting();
 });
 
-// 2. Dọn dẹp các cache cũ (nếu còn sót từ v1..v5)
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys().then((keys) =>
@@ -28,15 +26,18 @@ self.addEventListener("activate", (e) => {
   self.clients.claim();
 });
 
-// 3. Network-First + Tự động cập nhật Cache ngầm
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
 
-  // Chỉ cache các file cùng tên miền (bỏ qua API Google Apps Script)
   const isSameOrigin = new URL(e.request.url).origin === self.location.origin;
 
+  // Đối với file cùng tên miền (HTML, CSS, JS), ép bỏ qua HTTP cache của trình duyệt
+  const fetchRequest = isSameOrigin
+    ? new Request(e.request, { cache: "no-store" })
+    : e.request;
+
   e.respondWith(
-    fetch(e.request)
+    fetch(fetchRequest)
       .then((networkRes) => {
         if (isSameOrigin && networkRes && networkRes.status === 200) {
           const resClone = networkRes.clone();

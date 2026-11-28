@@ -19,7 +19,24 @@ if ('BarcodeDetector' in window) {
 }
 
 if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js').catch(() => { });
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
+        // Chủ động kiểm tra cập nhật mỗi khi mở app hoặc quay lại từ màn hình nền
+        reg.update();
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') {
+                reg.update();
+            }
+        });
+    }).catch(() => { });
+
+    // Tự động reload trang ngay khi Service Worker mới tiếp quản
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!refreshing) {
+            refreshing = true;
+            window.location.reload();
+        }
+    });
 }
 
 /* ================= GỌI API ================= */
