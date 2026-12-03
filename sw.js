@@ -7,7 +7,8 @@ const ASSETS = [
   "./manifest.json",
   "./images/Logotachnen1.png",
   "./images/Logoweb.png",
-  "./images/bg_church.jpg"
+  "./images/bg_church.jpg",
+  "./images/nen2.jpg"
 ];
 
 self.addEventListener("install", (e) => {
