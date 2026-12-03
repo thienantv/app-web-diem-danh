@@ -601,10 +601,14 @@ function renderProfilePage() {
     document.getElementById("prof-avatar-file").value = "";
 }
 
-function toggleProfileEdit(isEditing) {
-    document.getElementById("profile-view-box").style.display = isEditing ? "none" : "block";
-    document.getElementById("profile-edit-box").style.display = isEditing ? "block" : "none";
-    if (!isEditing) renderProfilePage();
+function openProfileEditPage() {
+    renderProfilePage(); // Nạp lại dữ liệu hiện tại & xóa nháp cũ trước khi mở trang sửa
+    switchMainTab("view-profile-edit", "Chỉnh Sửa Thông Tin", null);
+}
+
+function cancelProfileEdit() {
+    renderProfilePage(); // Khôi phục dữ liệu ban đầu, không lưu thay đổi
+    backToProfileTab();
 }
 
 async function saveMyProfile() {
@@ -625,7 +629,7 @@ async function saveMyProfile() {
     const res = await callApi(payload);
     if (res.success) {
         showToast(res.message, "success");
-        toggleProfileEdit(false);
+        backToProfileTab();
         refreshDashboard(false);
     } else {
         showToast(res.message, "error");

@@ -188,7 +188,7 @@
         <!-- TRANG 2: LỊCH SỬ ĐIỂM DANH DẠNG MA TRẬN (USER & MANAGER) -->
         <div id="view-history" class="tab-view">
             <button class="btn btn-outline" style="margin-bottom: 12px;" onclick="backToProfileTab()">
-                ← Quay lại thông tin cá nhân
+                Quay lại thông tin cá nhân
             </button>
 
             <!-- Thống kê tổng số buổi của từng mảng -->
@@ -218,7 +218,7 @@
             </div>
         </div>
 
-        <!-- TRANG 3: THÔNG TIN CÁ NHÂN (CHẾ ĐỘ XEM & CHỈNH SỬA) -->
+        <!-- TRANG 3: THÔNG TIN CÁ NHÂN (CHẾ ĐỘ XEM) -->
         <div id="view-profile" class="tab-view">
             <!-- Header thẻ hồ sơ -->
             <div class="profile-hero">
@@ -231,14 +231,14 @@
             <!-- Nút xem lịch sử cá nhân dành cho User & Manager (Admin ẩn) -->
             <button class="btn btn-outline role-non-admin" style="display: none; margin-bottom: 12px;"
                 onclick="switchMainTab('view-history', 'Lịch Sử Cá Nhân', null)">
-                Xem lịch sử điểm danh của tôi →
+                Xem lịch sử điểm danh của tôi
             </button>
 
-            <!-- CHẾ ĐỘ 1: HIỂN THỊ THÔNG TIN CHI TIẾT (READ-ONLY) -->
+            <!-- HIỂN THỊ THÔNG TIN CHI TIẾT (READ-ONLY) -->
             <div class="card" id="profile-view-box">
                 <div class="card-title">
                     <span>Chi tiết hồ sơ</span>
-                    <button class="btn-sm-primary" onclick="toggleProfileEdit(true)">Chỉnh sửa</button>
+                    <button class="btn-sm-primary" onclick="openProfileEditPage()">Chỉnh sửa</button>
                 </div>
                 <div class="info-list">
                     <div class="info-row">
@@ -275,12 +275,13 @@
                     </div>
                 </div>
             </div>
+        </div>
 
-            <!-- CHẾ ĐỘ 2: FORM CHỈNH SỬA HỒ SƠ (ẨN MẶC ĐỊNH) -->
-            <div class="card" id="profile-edit-box" style="display: none;">
+        <!-- TRANG 3B: CHỈNH SỬA THÔNG TIN CÁ NHÂN (TRANG RIÊNG TƯƠNG TỰ LỊCH SỬ) -->
+        <div id="view-profile-edit" class="tab-view">
+            <div class="card">
                 <div class="card-title">
                     <span>Chỉnh sửa thông tin</span>
-                    <button class="btn-sm-outline" onclick="toggleProfileEdit(false)">Hủy</button>
                 </div>
                 <div class="form-group">
                     <label>Ảnh đại diện mới</label>
@@ -313,7 +314,7 @@
                     <label>Số điện thoại</label>
                     <input type="tel" id="prof-phone" class="form-control" placeholder="0391234567">
                 </div>
-                <div class="form-group">
+                <div class="form-group" style="margin-bottom: 0;">
                     <label>Đổi mật khẩu mới (Để trống nếu giữ nguyên)</label>
                     <div class="password-wrapper">
                         <input type="password" id="prof-password" class="form-control" placeholder="Nhập mật khẩu mới...">
@@ -327,10 +328,12 @@
                         </button>
                     </div>
                 </div>
-                <div style="display: flex; gap: 10px; margin-top: 8px;">
-                    <button class="btn btn-outline" onclick="toggleProfileEdit(false)">Hủy bỏ</button>
-                    <button class="btn btn-primary" onclick="saveMyProfile()">Lưu thay đổi</button>
-                </div>
+            </div>
+
+            <!-- 2 nút Hủy và Lưu nằm ngay phía dưới form -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <button type="button" class="btn btn-outline" onclick="cancelProfileEdit()">Hủy bỏ</button>
+                <button type="button" class="btn btn-primary" onclick="saveMyProfile()">Lưu thông tin</button>
             </div>
         </div>
 
