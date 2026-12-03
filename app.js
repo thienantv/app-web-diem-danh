@@ -278,15 +278,31 @@ function renderQRPage() {
     const u = currentUser;
     document.getElementById("qr-card-avatar").innerHTML = renderAvatarHTML(u.avatar, u.fullName);
     document.getElementById("qr-card-level").textContent = u.level || "Thành viên";
-    document.getElementById("qr-card-fullname").textContent = u.fullName;
+
+    // Tự động tách Tên Thánh và Họ Tên giống hệt trên ảnh thẻ tải về
+    const fullName = (u.fullName || "").trim();
+    const words = fullName.split(/\s+/);
+    const saintEl = document.getElementById("qr-card-saint");
+    const nameEl = document.getElementById("qr-card-fullname");
+
+    if (words.length >= 3) {
+        saintEl.textContent = words[0];
+        saintEl.style.display = "block";
+        nameEl.textContent = words.slice(1).join(" ");
+    } else {
+        saintEl.textContent = "";
+        saintEl.style.display = "none";
+        nameEl.textContent = fullName;
+    }
+
     document.getElementById("qr-card-position").textContent = u.position || "Chưa cập nhật chức vụ";
 
     const qrBox = document.getElementById("my-qrcode");
     qrBox.innerHTML = "";
     new QRCode(qrBox, {
         text: u.id,
-        width: 195,
-        height: 195,
+        width: 185,
+        height: 185,
         colorDark: "#002060",
         colorLight: "#ffffff",
         correctLevel: QRCode.CorrectLevel.H
@@ -321,7 +337,7 @@ async function downloadQRCardImage() {
     const oldHtml = btn ? btn.innerHTML : "";
     if (btn) {
         btn.disabled = true;
-        btn.innerHTML = `<span class="spinner-sm" style="border-color: rgba(0,104,255,0.25); border-top-color: var(--primary);"></span> Đang tạo thẻ hiện đại...`;
+        btn.innerHTML = `<span class="spinner-sm" style="border-color: rgba(0,104,255,0.25); border-top-color: var(--primary);"></span> Đang tạo ảnh thẻ...`;
     }
 
     try {
@@ -336,30 +352,28 @@ async function downloadQRCardImage() {
         canvas.height = H;
         const ctx = canvas.getContext("2d");
 
-        // 1. NỀN NGOÀI TỐI GIẢN SANG TRỌNG (XÁM BẠC NHẸ ĐỂ TÔN KHUNG THẺ)
+        // 1. NỀN NGOÀI XÁM XANH NHẸ TÔN KHUNG THẺ
         ctx.fillStyle = "#e2e8f0";
         ctx.fillRect(0, 0, W, H);
 
-        // Khung thẻ chính bo góc lớn chuẩn Smart Pass
         const cardX = 36;
         const cardY = 36;
         const cardW = W - cardX * 2;
         const cardH = H - cardY * 2;
-        const splitY = 530; // Đường ranh giới giữa phần Header màu và phần QR trắng
+        const splitY = 530;
 
         ctx.save();
         drawRoundRectPath(ctx, cardX, cardY, cardW, cardH, 48);
         ctx.clip();
 
-        // 2. NỬA TRÊN: NỀN ĐỎ THẪM HIỆN ĐẠI + ẢNH NHÀ THỜ HÒA TRỘN
+        // 2. NỬA TRÊN: NỀN XANH DƯƠNG ĐỒNG BỘ GIAO DIỆN APP + ẢNH NHÀ THỜ
         const topGrad = ctx.createLinearGradient(cardX, cardY, cardX + cardW, splitY);
-        topGrad.addColorStop(0, "#7f1d1d");
-        topGrad.addColorStop(0.5, "#b91c1c");
-        topGrad.addColorStop(1, "#991b1b");
+        topGrad.addColorStop(0, "#003a99");
+        topGrad.addColorStop(0.55, "#0068ff");
+        topGrad.addColorStop(1, "#0284c7");
         ctx.fillStyle = topGrad;
         ctx.fillRect(cardX, cardY, cardW, splitY - cardY);
 
-        // Phủ ảnh nhà thờ bg_church.jpg với hiệu ứng hòa trộn chiều sâu
         const bgImg = await loadImageSafe("./images/nen2.jpg");
         if (bgImg) {
             ctx.save();
@@ -370,37 +384,36 @@ async function downloadQRCardImage() {
             const scale = Math.max(cardW / bgImg.width, (splitY - cardY) / bgImg.height);
             const dw = bgImg.width * scale;
             const dh = bgImg.height * scale;
-            ctx.globalAlpha = 0.24;
+            ctx.globalAlpha = 0.20;
             ctx.drawImage(bgImg, cardX + (cardW - dw) / 2, cardY, dw, dh);
             ctx.restore();
         }
 
-        // Hiệu ứng quầng sáng vàng ấm góc phải tạo điểm nhấn hiện đại
+        // Quầng sáng xanh ngọc hiện đại góc phải
         const glow = ctx.createRadialGradient(W - 140, 180, 20, W - 140, 180, 360);
-        glow.addColorStop(0, "rgba(251, 191, 36, 0.28)");
-        glow.addColorStop(1, "rgba(251, 191, 36, 0)");
+        glow.addColorStop(0, "rgba(125, 211, 252, 0.34)");
+        glow.addColorStop(1, "rgba(125, 211, 252, 0)");
         ctx.fillStyle = glow;
         ctx.fillRect(cardX, cardY, cardW, splitY - cardY);
 
-        // NỬA DƯỚI: NỀN TRẮNG TINH KHIẾT CHO KHU VỰC QUÉT QR
+        // NỬA DƯỚI: NỀN TRẮNG TINH KHIẾT
         ctx.fillStyle = "#ffffff";
         ctx.fillRect(cardX, splitY, cardW, cardY + cardH - splitY);
 
-        // 3. HEADER LOGO & ĐƠN VỊ (PHONG CÁCH KÍNH MỜ GLASSMORPHISM)
+        // 3. HEADER LOGO & ĐƠN VỊ
         const headerY = cardY + 34;
         const logoImg = await loadImageSafe("./images/Logoweb.png");
         if (logoImg) {
-            // Đế tròn trắng nhẹ cho logo nổi bật trên nền đỏ
             ctx.beginPath();
             ctx.arc(cardX + 74, headerY + 38, 42, 0, Math.PI * 2);
-            ctx.fillStyle = "rgba(255, 255, 255, 0.95)";
+            ctx.fillStyle = "rgba(255, 255, 255, 0.96)";
             ctx.fill();
             ctx.drawImage(logoImg, cardX + 38, headerY + 2, 72, 72);
         }
 
         ctx.textAlign = "left";
         ctx.textBaseline = "middle";
-        ctx.fillStyle = "#fde68a";
+        ctx.fillStyle = "#bae6fd";
         ctx.font = "700 20px Inter, sans-serif";
         ctx.fillText("HỌ ĐẠO PHƯỚC HẢO", cardX + 132, headerY + 24);
 
@@ -408,15 +421,14 @@ async function downloadQRCardImage() {
         ctx.font = "800 23px Inter, sans-serif";
         ctx.fillText("DỰ TRƯỞNG - HUYNH TRƯỞNG", cardX + 132, headerY + 54);
 
-        // Đường kẻ mờ hiện đại
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.18)";
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.2)";
         ctx.lineWidth = 1.5;
         ctx.beginPath();
         ctx.moveTo(cardX + 36, headerY + 96);
         ctx.lineTo(cardX + cardW - 36, headerY + 96);
         ctx.stroke();
 
-        // 4. AVATAR TRÒN VIỀN SÁNG KÉP BÊN PHẢI
+        // 4. AVATAR TRÒN VIỀN XANH NGỌC SÁNG BÊN PHẢI
         const avtSize = 216;
         const avtX = cardX + cardW - avtSize - 40;
         const avtY = 205;
@@ -424,7 +436,6 @@ async function downloadQRCardImage() {
         const avtCX = avtX + avtR;
         const avtCY = avtY + avtR;
 
-        // Vòng kính mờ bao ngoài avatar
         ctx.beginPath();
         ctx.arc(avtCX, avtCY, avtR + 12, 0, Math.PI * 2);
         ctx.fillStyle = "rgba(255, 255, 255, 0.16)";
@@ -443,9 +454,9 @@ async function downloadQRCardImage() {
             const dh = avtImg.height * scale;
             ctx.drawImage(avtImg, avtCX - dw / 2, avtCY - dh / 2, dw, dh);
         } else {
-            ctx.fillStyle = "#fef2f2";
+            ctx.fillStyle = "#e5f0ff";
             ctx.fillRect(avtX, avtY, avtSize, avtSize);
-            ctx.fillStyle = "#b91c1c";
+            ctx.fillStyle = "#0068ff";
             ctx.font = "800 82px Inter, sans-serif";
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
@@ -453,18 +464,16 @@ async function downloadQRCardImage() {
         }
         ctx.restore();
 
-        // Viền vàng kim mảnh sắc nét quanh avatar
         ctx.beginPath();
         ctx.arc(avtCX, avtCY, avtR, 0, Math.PI * 2);
         ctx.lineWidth = 5;
-        ctx.strokeStyle = "#fbbf24";
+        ctx.strokeStyle = "#7dd3fc";
         ctx.stroke();
 
-        // 5. THÔNG TIN THÀNH VIÊN BÊN TRÁI (CHỮ TRẮNG & VÀNG KIM SANG TRỌNG)
+        // 5. THÔNG TIN THÀNH VIÊN BÊN TRÁI
         const leftX = cardX + 40;
         const maxLeftW = avtX - leftX - 24;
 
-        // Huy hiệu cấp bậc kiểu Glass Pill
         const levelText = (currentUser.level || "THÀNH VIÊN").toUpperCase();
         ctx.font = "700 20px Inter, sans-serif";
         const pillPadX = 18;
@@ -475,15 +484,14 @@ async function downloadQRCardImage() {
         ctx.fillStyle = "rgba(255, 255, 255, 0.18)";
         ctx.fill();
         ctx.lineWidth = 1.5;
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.45)";
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.42)";
         ctx.stroke();
 
-        ctx.fillStyle = "#fde68a";
+        ctx.fillStyle = "#e0f2fe";
         ctx.textAlign = "left";
         ctx.textBaseline = "middle";
         ctx.fillText(levelText, leftX + pillPadX, 206 + pillH / 2 + 1, maxLeftW - pillPadX * 2);
 
-        // Tách Tên Thánh và Họ Tên
         const fullNameUpper = (currentUser.fullName || "").toUpperCase().trim();
         const words = fullNameUpper.split(/\s+/);
         let line1 = fullNameUpper;
@@ -507,13 +515,12 @@ async function downloadQRCardImage() {
             ctx.fillText(line1, leftX, 308, maxLeftW);
         }
 
-        // Chức vụ hiện tại
         const posText = currentUser.position || "Thành viên";
         ctx.font = "600 26px Inter, sans-serif";
-        ctx.fillStyle = "#fde68a";
+        ctx.fillStyle = "#bae6fd";
         ctx.fillText(posText, leftX, 396, maxLeftW);
 
-        // 6. HIỆU ỨNG ĐƯỜNG CẮT VÉ SỰ KIỆN (TICKET PERFORATION) TẠI splitY
+        // 6. ĐƯỜNG CẮT VÉ SỰ KIỆN
         ctx.save();
         ctx.setLineDash([10, 10]);
         ctx.strokeStyle = "#cbd5e1";
@@ -524,9 +531,9 @@ async function downloadQRCardImage() {
         ctx.stroke();
         ctx.restore();
 
-        ctx.restore(); // Kết thúc clip khung thẻ để vẽ 2 vết khuyết bán nguyệt 2 bên
+        ctx.restore();
 
-        // Hai vết khuyết bán nguyệt tạo dáng thẻ Pass hiện đại
+        // Hai vết khuyết bán nguyệt
         ctx.fillStyle = "#e2e8f0";
         ctx.beginPath();
         ctx.arc(cardX, splitY, 22, 0, Math.PI * 2);
@@ -544,14 +551,13 @@ async function downloadQRCardImage() {
         const qrX = (W - qrSize) / 2;
         const qrY = splitY + 68;
 
-        // Khung định vị bo góc hiện đại quanh QR
+        // 4 góc bo tròn màu xanh chủ đạo #0068ff quanh QR
         const bracketLen = 38;
         const pad = 22;
-        ctx.strokeStyle = "#b91c1c";
+        ctx.strokeStyle = "#0068ff";
         ctx.lineWidth = 6;
         ctx.lineCap = "round";
 
-        // 4 góc bo tròn quanh QR
         ctx.beginPath();
         ctx.moveTo(qrX - pad, qrY - pad + bracketLen);
         ctx.lineTo(qrX - pad, qrY - pad);
@@ -576,7 +582,6 @@ async function downloadQRCardImage() {
         ctx.lineTo(qrX + qrSize + pad, qrY + qrSize + pad - bracketLen);
         ctx.stroke();
 
-        // Vẽ mã QR sắc nét tuyệt đối
         ctx.imageSmoothingEnabled = false;
         if (qrCanvasEl) {
             ctx.drawImage(qrCanvasEl, qrX, qrY, qrSize, qrSize);
@@ -585,14 +590,13 @@ async function downloadQRCardImage() {
         }
         ctx.imageSmoothingEnabled = true;
 
-        // 8. CHÚ THÍCH & CÁC NHÃN HOẠT ĐỘNG DẠNG PILL Ở ĐÁY THẺ
+        // 8. CHÚ THÍCH & 3 NHÃN HOẠT ĐỘNG TÔNG XANH
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.font = "800 24px Inter, sans-serif";
         ctx.fillStyle = "#0f172a";
         ctx.fillText("MÃ ĐIỂM DANH CÁ NHÂN", W / 2, qrY + qrSize + 66);
 
-        // 3 thẻ nhỏ (HỌP / SINH HOẠT / VIỆC CHUNG)
         const tags = ["HỌP", "SINH HOẠT", "VIỆC CHUNG"];
         ctx.font = "700 18px Inter, sans-serif";
         const tagGap = 14;
@@ -605,13 +609,13 @@ async function downloadQRCardImage() {
         tags.forEach((t, idx) => {
             const tw = tagWidths[idx];
             drawRoundRectPath(ctx, curTagX, tagY, tw, tagH, 18);
-            ctx.fillStyle = "#fef2f2";
+            ctx.fillStyle = "#e5f0ff";
             ctx.fill();
-            ctx.strokeStyle = "#fecaca";
+            ctx.strokeStyle = "#bfdbfe";
             ctx.lineWidth = 1.5;
             ctx.stroke();
 
-            ctx.fillStyle = "#b91c1c";
+            ctx.fillStyle = "#0068ff";
             ctx.fillText(t, curTagX + tw / 2, tagY + tagH / 2 + 1);
             curTagX += tw + tagGap;
         });

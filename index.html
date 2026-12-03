@@ -158,20 +158,55 @@
 
         <!-- TRANG 1: MÃ QR ĐIỂM DANH (USER & MANAGER) -->
         <div id="view-qr" class="tab-view">
-            <div class="id-card qr-only-card">
-                <div class="id-card-top">
-                    <div class="avatar-lg" id="qr-card-avatar">?</div>
-                    <div>
-                        <span class="badge-role" id="qr-card-level">...</span>
-                        <h2 id="qr-card-fullname" style="font-size: 18px; font-weight: 700;">...</h2>
-                        <p id="qr-card-position" style="font-size: 13px; opacity: 0.9; margin-top: 2px;">...</p>
+            <div class="smart-pass-card">
+                <!-- Nửa trên: Header + Thông tin thành viên trên nền Xanh + Nhà thờ mờ -->
+                <div class="pass-top">
+                    <div class="pass-header">
+                        <div class="pass-logo-circle">
+                            <img src="./images/Logoweb.png" alt="Logo">
+                        </div>
+                        <div>
+                            <div class="pass-org-sub">HỌ ĐẠO PHƯỚC HẢO</div>
+                            <div class="pass-org-title">DỰ TRƯỞNG - HUYNH TRƯỞNG</div>
+                        </div>
+                    </div>
+
+                    <div class="pass-member-row">
+                        <div class="pass-member-info">
+                            <span class="pass-level-pill" id="qr-card-level">...</span>
+                            <div class="pass-saint-name" id="qr-card-saint"></div>
+                            <h2 class="pass-main-name" id="qr-card-fullname">...</h2>
+                            <p class="pass-position" id="qr-card-position">...</p>
+                        </div>
+                        <div class="pass-avatar-ring">
+                            <div class="pass-avatar" id="qr-card-avatar">?</div>
+                        </div>
                     </div>
                 </div>
-                <div class="qr-box-wrapper">
-                    <div id="my-qrcode"></div>
-                    <p style="font-size: 12px; color: var(--muted); margin-top: 12px; text-align: center;">
-                        Mã QR điểm danh HỌP, SINH HOẠT và VIỆC CHUNG
-                    </p>
+
+                <!-- Đường cắt vé sự kiện (Ticket Cutout) -->
+                <div class="pass-divider">
+                    <span class="cutout-left"></span>
+                    <div class="dashed-line"></div>
+                    <span class="cutout-right"></span>
+                </div>
+
+                <!-- Nửa dưới: Khung mã QR nền trắng tinh khiết -->
+                <div class="pass-bottom">
+                    <div class="qr-bracket-box">
+                        <span class="qr-c tl"></span>
+                        <span class="qr-c tr"></span>
+                        <span class="qr-c bl"></span>
+                        <span class="qr-c br"></span>
+                        <div id="my-qrcode"></div>
+                    </div>
+
+                    <div class="pass-qr-label">MÃ ĐIỂM DANH CÁ NHÂN</div>
+                    <div class="pass-tags">
+                        <span>HỌP</span>
+                        <span>SINH HOẠT</span>
+                        <span>VIỆC CHUNG</span>
+                    </div>
                 </div>
             </div>
 
