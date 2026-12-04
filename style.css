@@ -424,7 +424,8 @@ body {
     text-transform: uppercase;
     line-height: 1.25;
     margin-top: 2px;
-    word-break: break-word;
+    white-space: nowrap; /* Ép luôn nằm trên 1 dòng duy nhất */
+    display: block;
 }
 
 .pass-position {

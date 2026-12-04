@@ -274,12 +274,22 @@ function getInitials(name) {
     return name ? name.trim().split(" ").pop().charAt(0).toUpperCase() : "?";
 }
 
+function fitSingleLineText(el, maxFontPx = 18, minFontPx = 12) {
+    if (!el) return;
+    el.style.fontSize = maxFontPx + "px";
+    let currentSize = maxFontPx;
+    while (el.scrollWidth > el.clientWidth && currentSize > minFontPx) {
+        currentSize -= 0.5;
+        el.style.fontSize = currentSize + "px";
+    }
+}
+
 function renderQRPage() {
     const u = currentUser;
     document.getElementById("qr-card-avatar").innerHTML = renderAvatarHTML(u.avatar, u.fullName);
     document.getElementById("qr-card-level").textContent = u.level || "Thành viên";
 
-    // Tự động tách Tên Thánh và Họ Tên giống hệt trên ảnh thẻ tải về
+    // Tách Tên Thánh và Họ Tên
     const fullName = (u.fullName || "").trim();
     const words = fullName.split(/\s+/);
     const saintEl = document.getElementById("qr-card-saint");
@@ -296,6 +306,11 @@ function renderQRPage() {
     }
 
     document.getElementById("qr-card-position").textContent = u.position || "Chưa cập nhật chức vụ";
+
+    // Tự động co cỡ chữ để dòng tên luôn nằm trọn trên 1 hàng ở mọi dòng máy mobile
+    requestAnimationFrame(() => {
+        fitSingleLineText(nameEl, 18, 12);
+    });
 
     const qrBox = document.getElementById("my-qrcode");
     qrBox.innerHTML = "";
@@ -1626,3 +1641,5 @@ window.addEventListener("DOMContentLoaded", () => {
         });
     });
 });
+
+window.addEventListener("resize", () => { const nameEl = document.getElementById("qr-card-fullname"); if (nameEl) fitSingleLineText(nameEl, 18, 12); });
