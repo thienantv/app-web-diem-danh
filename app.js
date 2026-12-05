@@ -268,13 +268,24 @@ function closeLogoutModal() {
 
 function executeLogout() {
     closeLogoutModal();
+
+    // 1. Xóa dữ liệu phiên đăng nhập & biến tạm
     localStorage.removeItem("dd_user");
     localStorage.removeItem("dd_dashboard_cache");
+    currentUser = null;
+    dashboardData = null;
+    selectedAdminUser = null;
     stopCamera();
-    showToast("Đã đăng xuất tài khoản!", "success", 1200);
-    setTimeout(() => {
-        location.reload();
-    }, 900);
+
+    // 2. Xóa trắng ô nhập mật khẩu cũ & hiện ngay màn hình đăng nhập
+    const passInput = document.getElementById("login-password");
+    if (passInput) passInput.value = "";
+    document.getElementById("login-screen").style.display = "flex";
+
+    // 3. Hiện thông báo ngay sau khi giao diện đăng nhập đã xuất hiện
+    requestAnimationFrame(() => {
+        showToast("Đã đăng xuất tài khoản!", "success", 2200);
+    });
 }
 
 async function refreshDashboard(manual = false) {
