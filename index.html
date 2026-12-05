@@ -393,6 +393,19 @@
                 </div>
             </div>
 
+            <!-- THANH TRẠNG THÁI HÀNG ĐỢI OFFLINE (TỰ ẨN KHI ĐÃ ĐỒNG BỘ HẾT) -->
+            <div id="offline-queue-banner" class="offline-queue-banner" style="display: none;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <span class="queue-pulse-dot"></span>
+                    <span id="offline-queue-text" style="font-size: 12.5px; font-weight: 600;">
+                        Đang chờ đồng bộ: 0 lượt
+                    </span>
+                </div>
+                <button type="button" id="btn-sync-queue" class="btn-sync-queue" onclick="flushOfflineQueue(true)">
+                    Đồng bộ ngay
+                </button>
+            </div>
+
             <!-- Khung Camera Quét QR -->
             <div id="attend-qr-box">
                 <div class="scanner-container">
@@ -405,25 +418,16 @@
                         <div class="corner c-br"></div>
                         <div class="scan-laser"></div>
                     </div>
-                </div>
 
-                <div id="scan-result-card" class="scan-result-card empty">
-                    <div class="scan-placeholder">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2">
-                            <path d="M3 7V5a2 2 0 0 1 2-2h2" />
-                            <path d="M17 3h2a2 2 0 0 1 2 2v2" />
-                            <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
-                            <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
-                            <rect x="7" y="7" width="10" height="10" rx="1" />
+                    <!-- NÚT BẬT / TẮT ĐÈN FLASH -->
+                    <button type="button" id="btn-toggle-torch" class="torch-btn" style="display: none;"
+                        onclick="toggleCameraTorch()" title="Bật/tắt đèn flash">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
                         </svg>
-                        <span>Sẵn sàng quét — Đưa mã QR vào khung hình</span>
-                    </div>
+                    </button>
                 </div>
-
-                <button class="btn btn-outline" onclick="startCamera()" style="margin-top: 10px;">Bật lại Camera nếu bị
-                    dừng</button>
-            </div>
 
             <!-- Danh sách điểm danh tay -->
             <div id="attend-manual-box" style="display: none;">

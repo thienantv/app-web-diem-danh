@@ -13,6 +13,7 @@ let isProcessingScan = false;
 let lastCandidate = "";
 let candidateStreak = 0;
 let sharedAudioCtx = null;
+let isTorchOn = false;
 
 if ('BarcodeDetector' in window) {
     try { nativeDetector = new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { }
@@ -64,6 +65,8 @@ let isRefreshingDashboard = false;
 
 function renderAllViewsFromDashboard(res) {
     dashboardData = res;
+    applyPendingQueueToDashboard();
+    updateOfflineQueueUI();
     currentUser = res.currentUser;
     localStorage.setItem("dd_user", JSON.stringify(currentUser));
     // Lưu cache toàn bộ dashboard để lần mở app sau hiển thị ngay lập tức (0ms)
@@ -188,6 +191,7 @@ async function refreshDashboard(manual = false) {
 
     if (manual) showToast("Đang đồng bộ dữ liệu...", "loading", 0);
     try {
+        await flushOfflineQueue(false);
         const res = await callApi({ action: "getDashboard", requesterId: currentUser.id });
         if (!res.success) {
             if (manual) showToast(res.message, "error");
@@ -1028,6 +1032,137 @@ function renderAttendanceList() {
     }).join("");
 }
 
+/* ================= HÀNG ĐỢI ĐIỂM DANH OFFLINE (CHỐNG MẤT DỮ LIỆU) ================= */
+const QUEUE_STORAGE_KEY = "dd_pending_checkins";
+let isFlushingQueue = false;
+
+function getOfflineQueue() {
+    try {
+        return JSON.parse(localStorage.getItem(QUEUE_STORAGE_KEY) || "[]");
+    } catch (e) {
+        return [];
+    }
+}
+
+function saveOfflineQueue(queue) {
+    localStorage.setItem(QUEUE_STORAGE_KEY, JSON.stringify(queue));
+    updateOfflineQueueUI();
+}
+
+function updateOfflineQueueUI() {
+    const queue = getOfflineQueue();
+    const banner = document.getElementById("offline-queue-banner");
+    const textEl = document.getElementById("offline-queue-text");
+    if (!banner || !textEl) return;
+
+    if (queue.length > 0) {
+        banner.style.display = "flex";
+        textEl.textContent = navigator.onLine
+            ? `Chưa đồng bộ: ${queue.length} lượt điểm danh`
+            : `Đang ngoại tuyến • Lưu tạm ${queue.length} lượt`;
+    } else {
+        banner.style.display = "none";
+    }
+}
+
+// Áp dụng lại các lượt đang nằm trong hàng đợi lên dashboardData để không bị ghi đè khi tải lại
+function applyPendingQueueToDashboard() {
+    if (!dashboardData || !dashboardData.todayAttendance) return;
+    const queue = getOfflineQueue();
+    queue.forEach(item => {
+        if (item.requesterId === currentUser?.id) {
+            if (!dashboardData.todayAttendance[item.activityType]) {
+                dashboardData.todayAttendance[item.activityType] = {};
+            }
+            dashboardData.todayAttendance[item.activityType][item.targetId] = item.checked;
+        }
+    });
+}
+
+function enqueueCheckIn(item) {
+    const queue = getOfflineQueue();
+    // Nếu đã có lượt chờ của cùng người & cùng hoạt động thì cập nhật trạng thái mới nhất
+    const existingIdx = queue.findIndex(
+        q => q.requesterId === item.requesterId &&
+             q.activityType === item.activityType &&
+             q.targetId === item.targetId
+    );
+    if (existingIdx !== -1) {
+        queue[existingIdx] = item;
+    } else {
+        queue.push(item);
+    }
+    saveOfflineQueue(queue);
+}
+
+async function flushOfflineQueue(manual = false) {
+    if (isFlushingQueue) return;
+    let queue = getOfflineQueue();
+    if (queue.length === 0) {
+        updateOfflineQueueUI();
+        return;
+    }
+
+    if (!navigator.onLine) {
+        if (manual) showToast("Thiết bị đang không có mạng, dữ liệu vẫn được giữ an toàn!", "error");
+        updateOfflineQueueUI();
+        return;
+    }
+
+    isFlushingQueue = true;
+    const syncBtn = document.getElementById("btn-sync-queue");
+    if (syncBtn) {
+        syncBtn.disabled = true;
+        syncBtn.textContent = "Đang gửi...";
+    }
+
+    let syncedCount = 0;
+
+    try {
+        while (true) {
+            queue = getOfflineQueue();
+            if (queue.length === 0) break;
+
+            const currentItem = queue[0];
+            const res = await callApi({
+                action: "checkIn",
+                requesterId: currentItem.requesterId,
+                activityType: currentItem.activityType,
+                targetId: currentItem.targetId,
+                checked: currentItem.checked
+            });
+
+            if (res && res.success) {
+                // Xóa item vừa gửi thành công khỏi đầu hàng đợi
+                const latestQueue = getOfflineQueue();
+                latestQueue.shift();
+                saveOfflineQueue(latestQueue);
+                syncedCount++;
+            } else {
+                // Server trả về lỗi nghiệp vụ -> thông báo và dừng vòng lặp để kiểm tra
+                if (manual && res?.message) showToast(res.message, "error");
+                break;
+            }
+        }
+
+        if (syncedCount > 0 && getOfflineQueue().length === 0) {
+            showToast(`Đã đồng bộ xong ${syncedCount} lượt điểm danh!`, "success", 2200);
+        }
+    } catch (e) {
+        // Mất kết nối giữa chừng -> giữ nguyên các lượt còn lại trong localStorage
+        if (manual) {
+            showToast("Mạng yếu, các lượt còn lại đã được lưu tạm trên máy!", "error");
+        }
+    } finally {
+        isFlushingQueue = false;
+        if (syncBtn) {
+            syncBtn.disabled = false;
+            syncBtn.textContent = "Đồng bộ ngay";
+        }
+        updateOfflineQueueUI();
+    }
+}
+
 async function submitCheckIn(targetId, isChecked) {
     const act = document.getElementById("activity-select").value;
     if (dashboardData && dashboardData.todayAttendance[act]) {
@@ -1035,21 +1170,25 @@ async function submitCheckIn(targetId, isChecked) {
         renderAttendanceList();
     }
 
-    try {
-        const res = await callApi({
-            action: "checkIn",
-            requesterId: currentUser.id,
-            activityType: act,
-            targetId: targetId,
-            checked: isChecked
-        });
-        if (!res.success) {
-            showToast(res.message, "error");
-        }
-    } catch (e) {
-        showToast("Lỗi mạng khi lưu điểm danh!", "error");
-    }
+    // 1. Luôn lưu vào hàng đợi trên máy trước để đảm bảo không bao giờ mất dữ liệu
+    enqueueCheckIn({
+        requesterId: currentUser.id,
+        activityType: act,
+        targetId: targetId,
+        checked: isChecked,
+        timestamp: Date.now()
+    });
+
+    // 2. Tiến hành đẩy ngay lên server (nếu rớt mạng sẽ tự giữ lại trong hàng đợi)
+    flushOfflineQueue(false);
 }
+
+// Tự động đồng bộ ngay khi điện thoại có mạng trở lại
+window.addEventListener("online", () => {
+    updateOfflineQueueUI();
+    flushOfflineQueue(false);
+});
+window.addEventListener("offline", updateOfflineQueueUI);
 
 /* ================= ÂM THANH CHUÔNG XÁC NHẬN HIỆN ĐẠI (VANG & HAY) ================= */
 function playBeep(type = "success") {
@@ -1123,8 +1262,32 @@ function playBeep(type = "success") {
     }
 }
 
+function updateTorchButtonUI() {
+    const btn = document.getElementById("btn-toggle-torch");
+    if (!btn) return;
+    btn.classList.toggle("active", isTorchOn);
+}
+
+async function toggleCameraTorch() {
+    if (!videoStream) return;
+    const track = videoStream.getVideoTracks()[0];
+    if (!track) return;
+
+    try {
+        const nextState = !isTorchOn;
+        await track.applyConstraints({
+            advanced: [{ torch: nextState }]
+        });
+        isTorchOn = nextState;
+        updateTorchButtonUI();
+    } catch (e) {
+        showToast("Thiết bị không hỗ trợ bật đèn flash trên trình duyệt này!", "error");
+    }
+}
+
 async function startCamera() {
     const video = document.getElementById("camera-video");
+    const torchBtn = document.getElementById("btn-toggle-torch");
     try {
         stopCamera();
         videoStream = await navigator.mediaDevices.getUserMedia({
@@ -1133,6 +1296,14 @@ async function startCamera() {
         });
         video.srcObject = videoStream;
         await video.play();
+
+        // Kiểm tra xem camera sau có hỗ trợ đèn flash (torch) hay không
+        const track = videoStream.getVideoTracks()[0];
+        const capabilities = (track && track.getCapabilities) ? track.getCapabilities() : {};
+        if (torchBtn) {
+            torchBtn.style.display = capabilities.torch ? "flex" : "none";
+        }
+
         startScanLoop();
     } catch (err) {
         showToast("Không mở được camera. Hãy cấp quyền hoặc bấm Bật lại Camera!", "error", 3500);
@@ -1141,6 +1312,12 @@ async function startCamera() {
 
 function stopCamera() {
     if (scanLoopId) cancelAnimationFrame(scanLoopId);
+    isTorchOn = false;
+    updateTorchButtonUI();
+
+    const torchBtn = document.getElementById("btn-toggle-torch");
+    if (torchBtn) torchBtn.style.display = "none";
+
     if (videoStream) {
         videoStream.getTracks().forEach(t => t.stop());
         videoStream = null;

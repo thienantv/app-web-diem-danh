@@ -1451,3 +1451,79 @@ input[type="password"]::-webkit-contacts-auto-fill-button {
     margin-bottom: 0;
 }
 
+/* ================= THANH HÀNG ĐỢI ĐIỂM DANH OFFLINE ================= */
+.offline-queue-banner {
+    background: #fffbeb;
+    border: 1.5px solid #fcd34d;
+    color: #92400e;
+    border-radius: 13px;
+    padding: 9px 12px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.queue-pulse-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #f59e0b;
+    flex-shrink: 0;
+    animation: pulseQueue 1.4s infinite;
+}
+
+@keyframes pulseQueue {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.85); }
+}
+
+.btn-sync-queue {
+    padding: 5px 11px;
+    border-radius: 8px;
+    border: none;
+    background: #f59e0b;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.btn-sync-queue:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+/* ================= NÚT ĐÈN FLASH TRÊN KHUNG CAMERA ================= */
+.torch-btn {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 15;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255, 255, 255, 0.35);
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(6px);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.torch-btn:active {
+    transform: scale(0.92);
+}
+
+.torch-btn.active {
+    background: #fbbf24;
+    border-color: #fde68a;
+    color: #78350f;
+    box-shadow: 0 0 18px rgba(251, 191, 36, 0.75);
+}
