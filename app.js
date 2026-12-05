@@ -128,14 +128,16 @@ function hideAppSplash() {
 }
 
 function waitForQRReady(callback) {
-    // Nếu là Admin thì không có thẻ QR, mở giao diện ngay
+    const minDelay = 800; // <--- CHỈNH THỜI GIAN GIỮ TỐI THIỂU TẠI ĐÂY (800ms = 0.8 giây)
+    const startTime = Date.now();
+
     if (!currentUser || currentUser.role === "admin") {
-        callback();
+        setTimeout(callback, minDelay);
         return;
     }
 
     let attempts = 0;
-    const maxAttempts = 30; // Tối đa 1.5 giây (30 * 50ms) để chống treo nếu mất mạng
+    const maxAttempts = 30; // Thời gian chờ tối đa (30 * 50ms = 1.5 giây)
 
     const checkInterval = setInterval(() => {
         attempts++;
@@ -144,8 +146,11 @@ function waitForQRReady(callback) {
 
         if (isRendered || attempts >= maxAttempts) {
             clearInterval(checkInterval);
-            // Đợi thêm 1 nhịp nhỏ để trình duyệt vẽ xong khung hình
-            requestAnimationFrame(() => callback());
+            const elapsed = Date.now() - startTime;
+            const remaining = Math.max(0, minDelay - elapsed);
+            setTimeout(() => {
+                requestAnimationFrame(() => callback());
+            }, remaining);
         }
     }, 50);
 }
