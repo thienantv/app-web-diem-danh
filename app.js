@@ -1297,11 +1297,12 @@ async function startCamera() {
         video.srcObject = videoStream;
         await video.play();
 
-        // Kiểm tra xem camera sau có hỗ trợ đèn flash (torch) hay không
+        // Hiển thị nút Flash khi camera sau bật; ẩn nếu dùng webcam laptop không có flash
         const track = videoStream.getVideoTracks()[0];
-        const capabilities = (track && track.getCapabilities) ? track.getCapabilities() : {};
+        const capabilities = (track && track.getCapabilities) ? track.getCapabilities() : null;
         if (torchBtn) {
-            torchBtn.style.display = capabilities.torch ? "flex" : "none";
+            const hasNoTorchExplicitly = capabilities && ("torch" in capabilities) && !capabilities.torch;
+            torchBtn.style.display = hasNoTorchExplicitly ? "none" : "flex";
         }
 
         startScanLoop();
