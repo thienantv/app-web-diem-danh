@@ -14,6 +14,7 @@ let lastCandidate = "";
 let candidateStreak = 0;
 let sharedAudioCtx = null;
 let isTorchOn = false;
+let wakeLockSentinel = null;
 
 if ('BarcodeDetector' in window) {
     try { nativeDetector = new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { }
@@ -1296,6 +1297,35 @@ async function toggleCameraTorch() {
     }
 }
 
+/* ================= CHỐNG TẮT MÀN HÌNH KHI ĐANG QUÉT QR ================= */
+async function requestScreenWakeLock() {
+    if (!("wakeLock" in navigator) || wakeLockSentinel) return;
+    try {
+        wakeLockSentinel = await navigator.wakeLock.request("screen");
+        wakeLockSentinel.addEventListener("release", () => {
+            wakeLockSentinel = null;
+        });
+    } catch (e) { }
+}
+
+async function releaseScreenWakeLock() {
+    if (!wakeLockSentinel) return;
+    try {
+        await wakeLockSentinel.release();
+    } catch (e) { }
+    wakeLockSentinel = null;
+}
+
+// Tự động xin lại quyền giữ sáng màn hình nếu người dùng vừa chuyển sang app khác rồi quay lại tab Quét QR
+document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+        const isAttendTabActive = document.getElementById("view-attendance")?.classList.contains("active");
+        if (isAttendTabActive && attendSubMode === "qr" && videoStream) {
+            requestScreenWakeLock();
+        }
+    }
+});
+
 async function startCamera() {
     const video = document.getElementById("camera-video");
     const torchBtn = document.getElementById("btn-toggle-torch");
@@ -1345,6 +1375,7 @@ async function startCamera() {
             torchBtn.style.display = capabilities.torch ? "flex" : "none";
         }
 
+        requestScreenWakeLock();
         startScanLoop();
     } catch (err) {
         showToast("Không mở được camera. Hãy cấp quyền hoặc bấm Bật lại Camera!", "error", 3500);
@@ -1353,6 +1384,7 @@ async function startCamera() {
 
 function stopCamera() {
     if (scanLoopId) cancelAnimationFrame(scanLoopId);
+    releaseScreenWakeLock();
     isTorchOn = false;
     updateTorchButtonUI();
 
