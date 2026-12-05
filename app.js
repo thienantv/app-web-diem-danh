@@ -1051,22 +1051,58 @@ async function submitCheckIn(targetId, isChecked) {
     }
 }
 
-/* ================= LÕI CAMERA QUÉT QR ================= */
-function playBeep() {
+/* ================= LÕI ÂM THANH QUÉT QR (TO, ĐANH & XUYÊN TIẾNG ỒN) ================= */
+function playBeep(type = "success") {
     try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!sharedAudioCtx) sharedAudioCtx = new AudioCtx();
         if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume();
+
         const now = sharedAudioCtx.currentTime;
-        const osc = sharedAudioCtx.createOscillator();
-        const gain = sharedAudioCtx.createGain();
-        osc.frequency.setValueAtTime(1050, now);
-        gain.gain.setValueAtTime(0.4, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.14);
-        osc.connect(gain); gain.connect(sharedAudioCtx.destination);
-        osc.start(now); osc.stop(now + 0.14);
+
+        // Bộ nén âm giúp tối đa hóa độ lớn loa điện thoại mà không bị vỡ/rè tiếng
+        const compressor = sharedAudioCtx.createDynamicsCompressor();
+        compressor.threshold.setValueAtTime(-10, now);
+        compressor.knee.setValueAtTime(12, now);
+        compressor.ratio.setValueAtTime(12, now);
+        compressor.attack.setValueAtTime(0.003, now);
+        compressor.release.setValueAtTime(0.15, now);
+        compressor.connect(sharedAudioCtx.destination);
+
+        const playTone = (freq, startOffset, duration, waveType = "triangle", volume = 1.0) => {
+            const osc = sharedAudioCtx.createOscillator();
+            const gain = sharedAudioCtx.createGain();
+
+            osc.type = waveType;
+            osc.frequency.setValueAtTime(freq, now + startOffset);
+
+            // Giữ âm lượng tối đa trong suốt nốt rồi ngắt gọn ở 15ms cuối để tiếng "đanh"
+            gain.gain.setValueAtTime(0.01, now + startOffset);
+            gain.gain.linearRampToValueAtTime(volume, now + startOffset + 0.01);
+            gain.gain.setValueAtTime(volume, now + startOffset + duration - 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + startOffset + duration);
+
+            osc.connect(gain);
+            gain.connect(compressor);
+
+            osc.start(now + startOffset);
+            osc.stop(now + startOffset + duration);
+        };
+
+        if (type === "success") {
+            // Tiếng "Tít - Tít" kép vút cao chuẩn máy quét (rất vang ở không gian rộng)
+            playTone(1650, 0, 0.085, "triangle", 1.0);
+            playTone(2200, 0.095, 0.13, "triangle", 1.0);
+        } else {
+            // Tiếng "Bíp trầm" 2 nhịp khi mã lỗi hoặc đã điểm danh trùng
+            playTone(420, 0, 0.11, "sawtooth", 0.85);
+            playTone(340, 0.13, 0.15, "sawtooth", 0.85);
+        }
     } catch (e) { }
-    if (navigator.vibrate) navigator.vibrate(90);
+
+    if (navigator.vibrate) {
+        navigator.vibrate(type === "success" ? [70, 40, 90] : [180]);
+    }
 }
 
 async function startCamera() {
@@ -1203,14 +1239,14 @@ function handleScannedQR(scannedId) {
     const member = (dashboardData.members || []).find(m => m.id.toLowerCase() === scannedId.toLowerCase());
 
     if (!member) {
-        playBeep();
+        playBeep("error");
         renderScanResultCard(null, "invalid", "Mã QR không hợp lệ");
         setTimeout(() => { isProcessingScan = false; }, 1300);
         return;
     }
 
     if (member.role === "admin") {
-        playBeep();
+        playBeep("error");
         renderScanResultCard(member, "duplicate", "Tài khoản Admin — Không cần điểm danh");
         setTimeout(() => { isProcessingScan = false; }, 1300);
         return;
@@ -1218,12 +1254,13 @@ function handleScannedQR(scannedId) {
 
     const alreadyChecked = Boolean(dashboardData.todayAttendance[act]?.[member.id]);
     if (alreadyChecked) {
+        playBeep("error");
         renderScanResultCard(member, "duplicate", `⚠ Đã điểm danh ${act} trước đó`);
         setTimeout(() => { isProcessingScan = false; }, 1200);
         return;
     }
 
-    playBeep();
+    playBeep("success");
     renderScanResultCard(member, "success", `✓ Điểm danh ${act} thành công`);
     submitCheckIn(member.id, true);
     setTimeout(() => { isProcessingScan = false; }, 1300);
