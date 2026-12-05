@@ -1497,11 +1497,10 @@ input[type="password"]::-webkit-contacts-auto-fill-button {
     cursor: not-allowed;
 }
 
-/* ================= NÚT ĐÈN FLASH TRÊN KHUNG CAMERA ================= */
-.torch-btn {
+/* ================= CÁC NÚT ĐIỀU KHIỂN GÓC KHUNG CAMERA ================= */
+.cam-overlay-btn {
     position: absolute;
     top: 14px;
-    right: 14px;
     z-index: 15;
     width: 42px;
     height: 42px;
@@ -1517,16 +1516,29 @@ input[type="password"]::-webkit-contacts-auto-fill-button {
     transition: all 0.2s ease;
 }
 
-.torch-btn:active {
+.cam-overlay-btn.left {
+    left: 14px;
+}
+
+.cam-overlay-btn.right {
+    right: 14px;
+}
+
+.cam-overlay-btn:active {
     transform: scale(0.92);
 }
 
-.torch-btn.active {
+.cam-overlay-btn.active {
     background: #fbbf24;
     border-color: #fde68a;
     color: #78350f;
     box-shadow: 0 0 18px rgba(251, 191, 36, 0.75);
 }
+
+.cam-overlay-btn.spinning svg {
+    animation: spinBtn 0.6s linear infinite;
+}
+
 /* ================= THANH LỌC CẤP BẬC TRANG THỐNG KÊ ================= */
 .level-filter-bar {
     display: flex;

@@ -1336,9 +1336,13 @@ document.addEventListener("visibilitychange", () => {
     }
 });
 
-async function startCamera() {
+async function startCamera(isManual = false) {
     const video = document.getElementById("camera-video");
     const torchBtn = document.getElementById("btn-toggle-torch");
+    const restartBtn = document.getElementById("btn-restart-camera");
+
+    if (restartBtn && isManual) restartBtn.classList.add("spinning");
+
     try {
         stopCamera();
         videoStream = await navigator.mediaDevices.getUserMedia({
@@ -1351,7 +1355,6 @@ async function startCamera() {
         let track = videoStream.getVideoTracks()[0];
         let capabilities = (track && track.getCapabilities) ? track.getCapabilities() : {};
 
-        // Nếu camera sau mặc định là ống kính góc rộng (không có torch), thử tìm ống kính sau chính có torch
         if (!capabilities.torch && navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) {
             try {
                 const devices = await navigator.mediaDevices.enumerateDevices();
@@ -1379,16 +1382,19 @@ async function startCamera() {
             } catch (e) { }
         }
 
-        // Chỉ hiện nút Flash khi trình duyệt thực sự điều khiển được đèn flash (Android Chrome/Edge)
-        // Trên iPhone Safari (không hỗ trợ torch qua web), tự ẩn nút để tránh bấm không tác dụng
         if (torchBtn) {
             torchBtn.style.display = capabilities.torch ? "flex" : "none";
         }
 
         requestScreenWakeLock();
         startScanLoop();
+        if (isManual) showToast("Đã khởi động lại camera!", "success", 1500);
     } catch (err) {
-        showToast("Không mở được camera. Hãy cấp quyền hoặc bấm Bật lại Camera!", "error", 3500);
+        showToast("Không mở được camera. Hãy cấp quyền truy cập camera!", "error", 3500);
+    } finally {
+        if (restartBtn) {
+            setTimeout(() => restartBtn.classList.remove("spinning"), 350);
+        }
     }
 }
 
