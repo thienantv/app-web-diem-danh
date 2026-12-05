@@ -2155,7 +2155,7 @@ function renderUpcomingEvents() {
         if (monthPatrons.length === 0) {
             patronListEl.innerHTML = headerHtml + `
                 <div class="card" style="text-align: center; color: var(--muted); font-size: 13px; padding: 26px 16px;">
-                    Không có thành viên nào mừng bổn mạng trong tháng ${currentMonth}
+                    Không có thành viên nào bổn mạng trong tháng ${currentMonth}
                 </div>
             `;
         } else {
