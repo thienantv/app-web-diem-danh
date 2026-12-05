@@ -1649,3 +1649,123 @@ input[type="password"]::-webkit-contacts-auto-fill-button {
     color: var(--primary);
     font-weight: 600;
 }
+
+/* ================= CHẾ ĐỘ GIAO DIỆN TỐI (DARK MODE) ================= */
+body.dark-mode {
+    --primary: #3b82f6;
+    --primary-dark: #2563eb;
+    --primary-light: rgba(59, 130, 246, 0.18);
+    --success: #10b981;
+    --success-bg: rgba(16, 185, 129, 0.16);
+    --error: #f87171;
+    --error-bg: rgba(239, 68, 68, 0.16);
+    --warning: #fbbf24;
+    --bg: #0b1120;
+    --card: #111827;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --border: #1e293b;
+}
+
+body.dark-mode .login-card,
+body.dark-mode .modal-sheet,
+body.dark-mode .crop-card,
+body.dark-mode .bottom-nav,
+body.dark-mode .form-control,
+body.dark-mode .smart-pass-card,
+body.dark-mode .pass-divider,
+body.dark-mode .pass-bottom,
+body.dark-mode .user-item,
+body.dark-mode .matrix-scroll {
+    background: var(--card);
+    color: var(--text);
+}
+
+body.dark-mode .form-control:disabled {
+    background: #1e293b;
+    color: var(--muted);
+}
+
+body.dark-mode .pill-btn.active {
+    background: #1e293b;
+    color: #60a5fa;
+}
+
+body.dark-mode .user-item.checked {
+    background: rgba(16, 185, 129, 0.12);
+    border-color: var(--success);
+}
+
+body.dark-mode .matrix-legend,
+body.dark-mode .stat-pill-item,
+body.dark-mode .guide-section,
+body.dark-mode .event-card.is-past {
+    background: #162033;
+    border-color: var(--border);
+}
+
+body.dark-mode .guide-list {
+    color: #cbd5e1;
+}
+
+body.dark-mode .history-matrix tbody tr:nth-child(even) {
+    background: rgba(255, 255, 255, 0.02);
+}
+
+body.dark-mode .history-matrix thead th {
+    background: #172554;
+    color: #93c5fd;
+    border-bottom-color: #1e3a8a;
+}
+
+body.dark-mode .dot-none {
+    background: #1e293b;
+    color: #64748b;
+}
+
+body.dark-mode .mx-none {
+    color: #475569;
+}
+
+body.dark-mode .smart-pass-card {
+    border-color: #1e3a8a;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+
+body.dark-mode .pass-divider .dashed-line {
+    border-top-color: #334155;
+}
+
+body.dark-mode .pass-tags span {
+    border-color: rgba(59, 130, 246, 0.35);
+}
+
+body.dark-mode .event-card.is-today {
+    background: linear-gradient(135deg, #172554 0%, #1e3a8a 100%);
+    border-color: #3b82f6;
+}
+
+body.dark-mode .event-card.is-today .event-countdown {
+    color: #93c5fd;
+}
+
+body.dark-mode .event-card.is-past .event-date-pill {
+    background: #1e293b;
+    color: #94a3b8;
+}
+
+body.dark-mode .offline-queue-banner {
+    background: rgba(245, 158, 11, 0.14);
+    border-color: rgba(251, 191, 36, 0.4);
+    color: #fcd34d;
+}
+
+body.dark-mode .scroll-top-btn {
+    background: rgba(17, 24, 39, 0.92);
+    border-color: var(--border);
+}
+
+body.dark-mode #login-guide-modal .modal-sheet > div:first-child,
+body.dark-mode #login-guide-modal .modal-sheet > div:last-child {
+    background: var(--card) !important;
+}

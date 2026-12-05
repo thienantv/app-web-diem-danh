@@ -60,6 +60,33 @@ function showToast(msg, type = "", duration = 2500) {
     }
 }
 
+/* ================= CHẾ ĐỘ GIAO DIỆN TỐI (DARK MODE) ================= */
+function applyThemeMode(isDark) {
+    document.body.classList.toggle("dark-mode", isDark);
+    const moonIcon = document.getElementById("theme-icon-moon");
+    const sunIcon = document.getElementById("theme-icon-sun");
+    if (moonIcon && sunIcon) {
+        moonIcon.style.display = isDark ? "none" : "block";
+        sunIcon.style.display = isDark ? "block" : "none";
+    }
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+        metaTheme.setAttribute("content", isDark ? "#111827" : "#ffffff");
+    }
+}
+
+function toggleDarkMode() {
+    const isDark = !document.body.classList.contains("dark-mode");
+    localStorage.setItem("dd_dark_mode", isDark ? "1" : "0");
+    applyThemeMode(isDark);
+}
+
+// Khôi phục giao diện đã chọn ngay khi tải trang
+window.addEventListener("DOMContentLoaded", () => {
+    const savedDark = localStorage.getItem("dd_dark_mode") === "1";
+    applyThemeMode(savedDark);
+});
+
 /* ================= ĐĂNG NHẬP & TẢI DỮ LIỆU TỨC THÌ ================= */
 let isLoggingIn = false;
 let isRefreshingDashboard = false;
@@ -181,11 +208,25 @@ async function handleLogin() {
     }
 }
 
-function logout() {
+function confirmLogout() {
+    const modal = document.getElementById("logout-confirm-modal");
+    if (modal) modal.classList.add("open");
+}
+
+function closeLogoutModal() {
+    const modal = document.getElementById("logout-confirm-modal");
+    if (modal) modal.classList.remove("open");
+}
+
+function executeLogout() {
+    closeLogoutModal();
     localStorage.removeItem("dd_user");
     localStorage.removeItem("dd_dashboard_cache");
     stopCamera();
-    location.reload();
+    showToast("Đã đăng xuất tài khoản!", "success", 1200);
+    setTimeout(() => {
+        location.reload();
+    }, 900);
 }
 
 async function refreshDashboard(manual = false) {
@@ -1011,6 +1052,17 @@ function onActivityChange() {
     renderAttendanceList();
 }
 
+let attendLevelFilter = "ALL";
+
+function setAttendLevelFilter(level, btnEl) {
+    attendLevelFilter = level;
+    document.querySelectorAll("#attend-level-filters .filter-chip").forEach(btn => {
+        btn.classList.remove("active");
+    });
+    if (btnEl) btnEl.classList.add("active");
+    renderAttendanceList();
+}
+
 function renderAttendanceList() {
     if (!dashboardData) return;
     const act = document.getElementById("activity-select").value;
@@ -1022,11 +1074,24 @@ function renderAttendanceList() {
     attendableMembers.forEach(m => { if (todayMap[m.id]) checkedCount++; });
     document.getElementById("attend-counter").textContent = `${checkedCount}/${attendableMembers.length}`;
 
-    const filtered = attendableMembers.filter(m =>
-        m.fullName.toLowerCase().includes(kw)
-    );
+    const filtered = attendableMembers.filter(m => {
+        const matchName = m.fullName.toLowerCase().includes(kw);
+        const matchLevel = (attendLevelFilter === "ALL") ||
+            ((m.level || "").trim().toLowerCase() === attendLevelFilter.toLowerCase());
+        return matchName && matchLevel;
+    });
 
-    document.getElementById("attendance-user-list").innerHTML = filtered.map(m => {
+    const listEl = document.getElementById("attendance-user-list");
+    if (filtered.length === 0) {
+        listEl.innerHTML = `
+            <div class="card" style="text-align: center; color: var(--muted); font-size: 13px; padding: 24px 16px;">
+                Không tìm thấy thành viên nào phù hợp
+            </div>
+        `;
+        return;
+    }
+
+    listEl.innerHTML = filtered.map(m => {
         const isChecked = Boolean(todayMap[m.id]);
         return `
             <div class="user-item ${isChecked ? 'checked' : ''}">

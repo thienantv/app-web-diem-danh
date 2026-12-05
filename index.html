@@ -32,7 +32,6 @@
     <div id="toast"></div>
 
     <!-- 1. MÀN HÌNH ĐĂNG NHẬP -->
-    <!-- 1. MÀN HÌNH ĐĂNG NHẬP -->
     <div id="login-screen">
         <form class="login-card" onsubmit="event.preventDefault(); handleLogin();">
             <div class="login-logo">
@@ -162,7 +161,25 @@
                     <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
                 </svg>
             </button>
-            <button class="btn-icon" onclick="logout()" title="Đăng xuất" style="color: var(--error);">
+            <!-- NÚT CHUYỂN ĐỔI DARK MODE (MỚI) -->
+            <button class="btn-icon" id="btn-theme-toggle" onclick="toggleDarkMode()" title="Giao diện Tối/Sáng">
+                <svg id="theme-icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                </svg>
+                <svg id="theme-icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="display: none;">
+                    <circle cx="12" cy="12" r="5" />
+                    <line x1="12" y1="1" x2="12" y2="3" />
+                    <line x1="12" y1="21" x2="12" y2="23" />
+                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                    <line x1="1" y1="12" x2="3" y2="12" />
+                    <line x1="21" y1="12" x2="23" y2="12" />
+                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+                </svg>
+            </button>
+            <!-- ĐỔI ONCLICK THÀNH confirmLogout() -->
+            <button class="btn-icon" onclick="confirmLogout()" title="Đăng xuất" style="color: var(--error);">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                     <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
                     <polyline points="16 17 21 12 16 7" />
@@ -492,10 +509,20 @@
 
             <!-- Danh sách điểm danh tay -->
             <div id="attend-manual-box" style="display: none;">
-                <div class="form-group">
+                <div class="form-group" style="margin-bottom: 10px;">
                     <input type="text" id="attend-search" class="form-control" placeholder="Tìm theo tên..."
                         oninput="renderAttendanceList()">
                 </div>
+
+                <!-- THANH LỌC NHANH THEO CẤP BẬC (MỚI) -->
+                <div class="level-filter-bar" id="attend-level-filters">
+                    <button type="button" class="filter-chip active" onclick="setAttendLevelFilter('ALL', this)">Tất cả</button>
+                    <button type="button" class="filter-chip" onclick="setAttendLevelFilter('Dự Trưởng', this)">Dự Trưởng</button>
+                    <button type="button" class="filter-chip" onclick="setAttendLevelFilter('Huynh Trưởng Cấp 1', this)">HT Cấp 1</button>
+                    <button type="button" class="filter-chip" onclick="setAttendLevelFilter('Huynh Trưởng Cấp 2', this)">HT Cấp 2</button>
+                    <button type="button" class="filter-chip" onclick="setAttendLevelFilter('Cựu Huynh Trưởng', this)">Cựu HT</button>
+                </div>
+
                 <div id="attendance-user-list"></div>
 
                 <!-- THANH ĐỒNG BỘ NẰM Ở CUỐI CÙNG DANH SÁCH ĐIỂM DANH TAY -->
@@ -510,15 +537,6 @@
                         Đồng bộ ngay
                     </button>
                 </div>
-            </div>
-
-            <!-- Danh sách điểm danh tay -->
-            <div id="attend-manual-box" style="display: none;">
-                <div class="form-group">
-                    <input type="text" id="attend-search" class="form-control" placeholder="Tìm theo tên..."
-                        oninput="renderAttendanceList()">
-                </div>
-                <div id="attendance-user-list"></div>
             </div>
         </div>
 
@@ -807,6 +825,20 @@
                         <tbody id="ms-matrix-body"></tbody>
                     </table>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL XÁC NHẬN ĐĂNG XUẤT -->
+    <div class="modal-backdrop" id="logout-confirm-modal" style="z-index: 260;">
+        <div class="modal-sheet" style="max-width: 340px; text-align: center; padding: 22px 18px 18px;">
+            <h3 style="font-size: 16.5px; font-weight: 700; margin-bottom: 6px;">Đăng xuất tài khoản?</h3>
+            <p style="font-size: 13px; color: var(--muted); line-height: 1.45; margin-bottom: 18px;">
+                Bạn có chắc chắn muốn đăng xuất không?
+            </p>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <button type="button" class="btn btn-outline" onclick="closeLogoutModal()">Hủy bỏ</button>
+                <button type="button" class="btn btn-primary" style="background: var(--error);" onclick="executeLogout()">Đăng xuất</button>
             </div>
         </div>
     </div>
