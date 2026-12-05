@@ -413,19 +413,6 @@
                 </div>
             </div>
 
-            <!-- THANH TRẠNG THÁI HÀNG ĐỢI OFFLINE (TỰ ẨN KHI ĐÃ ĐỒNG BỘ HẾT) -->
-            <div id="offline-queue-banner" class="offline-queue-banner" style="display: none;">
-                <div style="display: flex; align-items: center; gap: 8px;">
-                    <span class="queue-pulse-dot"></span>
-                    <span id="offline-queue-text" style="font-size: 12.5px; font-weight: 600;">
-                        Đang chờ đồng bộ: 0 lượt
-                    </span>
-                </div>
-                <button type="button" id="btn-sync-queue" class="btn-sync-queue" onclick="flushOfflineQueue(true)">
-                    Đồng bộ ngay
-                </button>
-            </div>
-
             <!-- Khung Camera Quét QR -->
             <div id="attend-qr-box">
                 <div class="scanner-container">
@@ -442,8 +429,8 @@
                     <!-- NÚT BẬT / TẮT ĐÈN FLASH -->
                     <button type="button" id="btn-toggle-torch" class="torch-btn" style="display: none;"
                         onclick="toggleCameraTorch()" title="Bật/tắt đèn flash">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                            stroke-linecap="round" stroke-linejoin="round">
                             <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
                         </svg>
                     </button>
@@ -452,8 +439,7 @@
                 <!-- Khu vực hiển thị thẻ thành viên ngay sau khi quét QR -->
                 <div id="scan-result-card" class="scan-result-card empty">
                     <div class="scan-placeholder">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <rect x="3" y="3" width="7" height="7" />
                             <rect x="14" y="3" width="7" height="7" />
                             <rect x="14" y="14" width="7" height="7" />
@@ -466,6 +452,41 @@
                 <button class="btn btn-outline" style="margin-top: 12px;" onclick="startCamera()">
                     Bật lại Camera nếu bị dừng
                 </button>
+
+                <!-- THANH ĐỒNG BỘ NẰM DƯỚI NÚT BẬT LẠI CAMERA -->
+                <div class="offline-queue-banner" style="display: none; margin-top: 12px; margin-bottom: 0;">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <span class="queue-pulse-dot"></span>
+                        <span class="offline-queue-text" style="font-size: 12.5px; font-weight: 600;">
+                            Đang chờ đồng bộ: 0 lượt
+                        </span>
+                    </div>
+                    <button type="button" class="btn-sync-queue" onclick="flushOfflineQueue(true)">
+                        Đồng bộ ngay
+                    </button>
+                </div>
+            </div>
+
+            <!-- Danh sách điểm danh tay -->
+            <div id="attend-manual-box" style="display: none;">
+                <div class="form-group">
+                    <input type="text" id="attend-search" class="form-control" placeholder="Tìm theo tên..."
+                        oninput="renderAttendanceList()">
+                </div>
+                <div id="attendance-user-list"></div>
+
+                <!-- THANH ĐỒNG BỘ NẰM Ở CUỐI CÙNG DANH SÁCH ĐIỂM DANH TAY -->
+                <div class="offline-queue-banner" style="display: none; margin-top: 12px; margin-bottom: 0;">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <span class="queue-pulse-dot"></span>
+                        <span class="offline-queue-text" style="font-size: 12.5px; font-weight: 600;">
+                            Đang chờ đồng bộ: 0 lượt
+                        </span>
+                    </div>
+                    <button type="button" class="btn-sync-queue" onclick="flushOfflineQueue(true)">
+                        Đồng bộ ngay
+                    </button>
+                </div>
             </div>
 
             <!-- Danh sách điểm danh tay -->

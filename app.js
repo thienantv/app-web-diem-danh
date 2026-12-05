@@ -1051,17 +1051,18 @@ function saveOfflineQueue(queue) {
 
 function updateOfflineQueueUI() {
     const queue = getOfflineQueue();
-    const banner = document.getElementById("offline-queue-banner");
-    const textEl = document.getElementById("offline-queue-text");
-    if (!banner || !textEl) return;
+    const banners = document.querySelectorAll(".offline-queue-banner");
+    const textEls = document.querySelectorAll(".offline-queue-text");
 
     if (queue.length > 0) {
-        banner.style.display = "flex";
-        textEl.textContent = navigator.onLine
+        const msg = navigator.onLine
             ? `Chưa đồng bộ: ${queue.length} lượt điểm danh`
             : `Đang ngoại tuyến • Lưu tạm ${queue.length} lượt`;
+
+        banners.forEach(b => { b.style.display = "flex"; });
+        textEls.forEach(t => { t.textContent = msg; });
     } else {
-        banner.style.display = "none";
+        banners.forEach(b => { b.style.display = "none"; });
     }
 }
 
@@ -1110,11 +1111,11 @@ async function flushOfflineQueue(manual = false) {
     }
 
     isFlushingQueue = true;
-    const syncBtn = document.getElementById("btn-sync-queue");
-    if (syncBtn) {
-        syncBtn.disabled = true;
-        syncBtn.textContent = "Đang gửi...";
-    }
+    const syncBtns = document.querySelectorAll(".btn-sync-queue");
+    syncBtns.forEach(btn => {
+        btn.disabled = true;
+        btn.textContent = "Đang gửi...";
+    });
 
     let syncedCount = 0;
 
@@ -1133,13 +1134,11 @@ async function flushOfflineQueue(manual = false) {
             });
 
             if (res && res.success) {
-                // Xóa item vừa gửi thành công khỏi đầu hàng đợi
                 const latestQueue = getOfflineQueue();
                 latestQueue.shift();
                 saveOfflineQueue(latestQueue);
                 syncedCount++;
             } else {
-                // Server trả về lỗi nghiệp vụ -> thông báo và dừng vòng lặp để kiểm tra
                 if (manual && res?.message) showToast(res.message, "error");
                 break;
             }
@@ -1149,16 +1148,15 @@ async function flushOfflineQueue(manual = false) {
             showToast(`Đã đồng bộ xong ${syncedCount} lượt điểm danh!`, "success", 2200);
         }
     } catch (e) {
-        // Mất kết nối giữa chừng -> giữ nguyên các lượt còn lại trong localStorage
         if (manual) {
             showToast("Mạng yếu, các lượt còn lại đã được lưu tạm trên máy!", "error");
         }
     } finally {
         isFlushingQueue = false;
-        if (syncBtn) {
-            syncBtn.disabled = false;
-            syncBtn.textContent = "Đồng bộ ngay";
-        }
+        syncBtns.forEach(btn => {
+            btn.disabled = false;
+            btn.textContent = "Đồng bộ ngay";
+        });
         updateOfflineQueueUI();
     }
 }
