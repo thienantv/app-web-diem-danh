@@ -122,27 +122,70 @@ function renderAllViewsFromDashboard(res) {
     }
 }
 
+function hideAppSplash() {
+    const splash = document.getElementById("app-splash");
+    if (splash) splash.classList.add("hidden");
+}
+
+function waitForQRReady(callback) {
+    // Nếu là Admin thì không có thẻ QR, mở giao diện ngay
+    if (!currentUser || currentUser.role === "admin") {
+        callback();
+        return;
+    }
+
+    let attempts = 0;
+    const maxAttempts = 30; // Tối đa 1.5 giây (30 * 50ms) để chống treo nếu mất mạng
+
+    const checkInterval = setInterval(() => {
+        attempts++;
+        const qrBox = document.getElementById("my-qrcode");
+        const isRendered = qrBox && (qrBox.querySelector("canvas") || qrBox.querySelector("img"));
+
+        if (isRendered || attempts >= maxAttempts) {
+            clearInterval(checkInterval);
+            // Đợi thêm 1 nhịp nhỏ để trình duyệt vẽ xong khung hình
+            requestAnimationFrame(() => callback());
+        }
+    }, 50);
+}
+
 window.addEventListener("DOMContentLoaded", () => {
     const savedUser = localStorage.getItem("dd_user");
-    if (savedUser) {
-        currentUser = JSON.parse(savedUser);
-        document.getElementById("login-screen").style.display = "none";
-        setupNavigationByRole(true);
-
-        // Đổ ngay dữ liệu cũ từ cache ra màn hình để không phải nhìn trang trống
-        const cachedDash = localStorage.getItem("dd_dashboard_cache");
-        if (cachedDash) {
-            try {
-                const parsed = JSON.parse(cachedDash);
-                if (parsed && parsed.currentUser && parsed.currentUser.id === currentUser.id) {
-                    renderAllViewsFromDashboard(parsed);
-                }
-            } catch (e) { }
-        }
-
-        // Âm thầm đồng bộ dữ liệu mới nhất ở chế độ nền
-        refreshDashboard(false);
+    if (!savedUser) {
+        // Chưa đăng nhập -> tắt màn hình chờ để hiện form đăng nhập
+        hideAppSplash();
+        return;
     }
+
+    currentUser = JSON.parse(savedUser);
+    document.getElementById("login-screen").style.display = "none";
+    setupNavigationByRole(true);
+
+    // Vẽ ngay thẻ QR từ thông tin user đã lưu
+    if (currentUser.role !== "admin") {
+        renderQRPage();
+        renderProfilePage();
+    }
+
+    // Đổ dữ liệu cũ từ cache (nếu có)
+    const cachedDash = localStorage.getItem("dd_dashboard_cache");
+    if (cachedDash) {
+        try {
+            const parsed = JSON.parse(cachedDash);
+            if (parsed && parsed.currentUser && parsed.currentUser.id === currentUser.id) {
+                renderAllViewsFromDashboard(parsed);
+            }
+        } catch (e) { }
+    }
+
+    // Chỉ tắt màn hình chờ sau khi mã QR đã vẽ xong hoàn chỉnh
+    waitForQRReady(() => {
+        hideAppSplash();
+    });
+
+    // Âm thầm đồng bộ dữ liệu mới nhất ở chế độ nền
+    refreshDashboard(false);
 });
 
 async function handleLogin() {
