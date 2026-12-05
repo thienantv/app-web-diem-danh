@@ -81,8 +81,10 @@ function renderAllViewsFromDashboard(res) {
     if (currentUser.role !== "admin") {
         renderQRPage();
         renderMyHistory();
+        renderProfilePage();
     }
-    renderProfilePage();
+
+    renderUpcomingEvents();
 
     if (currentUser.role === "manager" || currentUser.role === "admin") {
         renderAttendanceList();
@@ -215,6 +217,9 @@ function setupNavigationByRole(isInitialLoad = false) {
     document.querySelectorAll(".role-non-admin").forEach(el => {
         el.style.display = (role !== "admin") ? "" : "none";
     });
+    document.querySelectorAll(".role-only-manager").forEach(el => {
+        el.style.display = (role === "manager") ? "" : "none";
+    });
     document.querySelectorAll(".role-manager").forEach(el => {
         el.style.display = (role === "manager" || role === "admin") ? "" : "none";
     });
@@ -231,6 +236,11 @@ function setupNavigationByRole(isInitialLoad = false) {
             switchMainTab("view-qr", "Thẻ Điểm Danh", qrBtn);
         }
     }
+}
+
+function backToQrTab() {
+    const qrBtn = document.querySelector('.nav-item[data-tab="view-qr"]');
+    switchMainTab("view-qr", "Thẻ Điểm Danh", qrBtn);
 }
 
 function switchMainTab(tabId, titleText, btnEl) {
@@ -1936,6 +1946,172 @@ function togglePassword(inputId, btn) {
                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
                <circle cx="12" cy="12" r="3"/>
            </svg>`;
+}
+
+/* ================= TRANG 7: SINH NHẬT & BỔN MẠNG TRONG 30 NGÀY TỚI ================= */
+let eventSubMode = "birthday";
+
+function switchEventSubMode(mode) {
+    eventSubMode = mode;
+    document.getElementById("subtab-bday-btn").classList.toggle("active", mode === "birthday");
+    document.getElementById("subtab-patron-btn").classList.toggle("active", mode === "patron");
+    document.getElementById("events-birthday-box").style.display = (mode === "birthday") ? "block" : "none";
+    document.getElementById("events-patron-box").style.display = (mode === "patron") ? "block" : "none";
+}
+
+function renderUpcomingEvents() {
+    if (!dashboardData) return;
+
+    // Ưu tiên dùng celebrationMembers (có cho mọi role); fallback sang members nếu cache cũ
+    const sourceList = dashboardData.celebrationMembers
+        || (dashboardData.members || []).filter(m => m.role !== "admin");
+
+    const now = new Date();
+    const currentYear = now.getFullYear();
+    const currentMonth = now.getMonth() + 1; // 1 -> 12
+    const todayZero = new Date(currentYear, now.getMonth(), now.getDate());
+    const lastDayOfMonth = new Date(currentYear, currentMonth, 0).getDate(); // 28, 29, 30 hoặc 31
+
+    // Cập nhật tiêu đề phụ hiển thị rõ phạm vi tháng hiện tại (01/MM - DD/MM/YYYY)
+    const monthRangeLabel = `Tháng ${String(currentMonth).padStart(2, "0")}/${currentYear} (01/${String(currentMonth).padStart(2, "0")} – ${lastDayOfMonth}/${String(currentMonth).padStart(2, "0")})`;
+
+    const monthBirthdays = [];
+    const monthPatrons = [];
+
+    sourceList.forEach(m => {
+        // 1. Kiểm tra Sinh nhật trong tháng hiện tại
+        const dobParts = String(m.dob || "").trim().split("/");
+        if (dobParts.length >= 2) {
+            const d = parseInt(dobParts[0], 10);
+            const mo = parseInt(dobParts[1], 10);
+            const y = dobParts.length === 3 ? parseInt(dobParts[2], 10) : null;
+
+            if (mo === currentMonth && d >= 1 && d <= lastDayOfMonth) {
+                const targetDate = new Date(currentYear, currentMonth - 1, d);
+                const diffDays = Math.round((targetDate - todayZero) / (1000 * 60 * 60 * 24));
+                const turningAge = (y && y > 1900 && y <= currentYear) ? (currentYear - y) : null;
+
+                monthBirthdays.push({
+                    member: m,
+                    dayOfMonth: d,
+                    dateLabel: `${String(d).padStart(2, "0")}/${String(mo).padStart(2, "0")}`,
+                    diffDays,
+                    turningAge
+                });
+            }
+        }
+
+        // 2. Kiểm tra Ngày bổn mạng trong tháng hiện tại
+        const patronParts = String(m.patronDay || "").trim().split("/");
+        if (patronParts.length >= 2) {
+            const d = parseInt(patronParts[0], 10);
+            const mo = parseInt(patronParts[1], 10);
+
+            if (mo === currentMonth && d >= 1 && d <= lastDayOfMonth) {
+                const targetDate = new Date(currentYear, currentMonth - 1, d);
+                const diffDays = Math.round((targetDate - todayZero) / (1000 * 60 * 60 * 24));
+                const words = String(m.fullName || "").trim().split(/\s+/);
+                const saintName = words.length >= 3 ? words[0] : "";
+
+                monthPatrons.push({
+                    member: m,
+                    dayOfMonth: d,
+                    dateLabel: `${String(d).padStart(2, "0")}/${String(mo).padStart(2, "0")}`,
+                    diffDays,
+                    saintName
+                });
+            }
+        }
+    });
+
+    // Sắp xếp theo thứ tự ngày trong tháng (từ mùng 1 đến cuối tháng)
+    monthBirthdays.sort((a, b) => a.dayOfMonth - b.dayOfMonth);
+    monthPatrons.sort((a, b) => a.dayOfMonth - b.dayOfMonth);
+
+    const bdayCountEl = document.getElementById("bday-counter");
+    const patronCountEl = document.getElementById("patron-counter");
+    if (bdayCountEl) bdayCountEl.textContent = monthBirthdays.length;
+    if (patronCountEl) patronCountEl.textContent = monthPatrons.length;
+
+    const getStatusMeta = (diffDays) => {
+        if (diffDays === 0) return { cls: "is-today", label: "Hôm nay!" };
+        if (diffDays === 1) return { cls: "is-upcoming", label: "Ngày mai" };
+        if (diffDays > 1) return { cls: "is-upcoming", label: `Sắp tới • Còn ${diffDays} ngày` };
+        if (diffDays === -1) return { cls: "is-past", label: "Đã qua • Hôm qua" };
+        return { cls: "is-past", label: `Đã qua ${Math.abs(diffDays)} ngày` };
+    };
+
+    // Render danh sách Sinh nhật trong tháng
+    const bdayListEl = document.getElementById("birthday-upcoming-list");
+    if (bdayListEl) {
+        const headerHtml = `<div style="font-size: 12px; font-weight: 600; color: var(--muted); margin: 0 2px 10px;">${monthRangeLabel}</div>`;
+        if (monthBirthdays.length === 0) {
+            bdayListEl.innerHTML = headerHtml + `
+                <div class="card" style="text-align: center; color: var(--muted); font-size: 13px; padding: 26px 16px;">
+                    Không có thành viên nào sinh nhật trong tháng ${currentMonth}
+                </div>
+            `;
+        } else {
+            bdayListEl.innerHTML = headerHtml + monthBirthdays.map(item => {
+                const st = getStatusMeta(item.diffDays);
+                return `
+                    <div class="event-card ${st.cls}">
+                        <div style="display: flex; align-items: center; gap: 11px; min-width: 0;">
+                            <div class="avatar-sm">${renderAvatarHTML(item.member.avatar, item.member.fullName)}</div>
+                            <div style="min-width: 0;">
+                                <div style="font-size: 14.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                    ${item.member.fullName}
+                                </div>
+                                <div style="font-size: 12px; color: var(--muted); margin-top: 2px;">
+                                    ${item.member.level || "Thành viên"}${item.turningAge ? ` • ${item.diffDays < 0 ? "Đã tròn" : "Tròn"} ${item.turningAge} tuổi` : ""}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="event-date-box">
+                            <span class="event-date-pill">${item.dateLabel}</span>
+                            <span class="event-countdown">${st.label}</span>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+    }
+
+    // Render danh sách Bổn mạng trong tháng
+    const patronListEl = document.getElementById("patron-upcoming-list");
+    if (patronListEl) {
+        const headerHtml = `<div style="font-size: 12px; font-weight: 600; color: var(--muted); margin: 0 2px 10px;">${monthRangeLabel}</div>`;
+        if (monthPatrons.length === 0) {
+            patronListEl.innerHTML = headerHtml + `
+                <div class="card" style="text-align: center; color: var(--muted); font-size: 13px; padding: 26px 16px;">
+                    Không có thành viên nào mừng bổn mạng trong tháng ${currentMonth}
+                </div>
+            `;
+        } else {
+            patronListEl.innerHTML = headerHtml + monthPatrons.map(item => {
+                const st = getStatusMeta(item.diffDays);
+                return `
+                    <div class="event-card ${st.cls}">
+                        <div style="display: flex; align-items: center; gap: 11px; min-width: 0;">
+                            <div class="avatar-sm">${renderAvatarHTML(item.member.avatar, item.member.fullName)}</div>
+                            <div style="min-width: 0;">
+                                <div style="font-size: 14.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                    ${item.member.fullName}
+                                </div>
+                                <div style="font-size: 12px; color: var(--muted); margin-top: 2px;">
+                                    ${item.saintName ? `Thánh ${item.saintName} • ` : ""}${item.member.level || "Thành viên"}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="event-date-box">
+                            <span class="event-date-pill">${item.dateLabel}</span>
+                            <span class="event-countdown">${st.label}</span>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+    }
 }
 
 /* ================= ĐÓNG / MỞ HƯỚNG DẪN TẠI MÀN HÌNH ĐĂNG NHẬP ================= */

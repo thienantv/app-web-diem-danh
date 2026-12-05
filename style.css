@@ -1562,3 +1562,78 @@ input[type="password"]::-webkit-contacts-auto-fill-button {
     color: #ffffff;
     box-shadow: 0 2px 8px rgba(0, 104, 255, 0.25);
 }
+
+/* ================= THẺ SINH NHẬT & BỔN MẠNG SẮP TỚI ================= */
+.event-card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 15px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.event-card.is-today {
+    background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+    border-color: #60a5fa;
+    box-shadow: 0 6px 16px rgba(0, 104, 255, 0.14);
+}
+
+.event-date-box {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    flex-shrink: 0;
+    gap: 4px;
+}
+
+.event-date-pill {
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    background: var(--primary-light);
+    color: var(--primary);
+}
+
+.event-card.is-today .event-date-pill {
+    background: var(--primary);
+    color: #ffffff;
+}
+
+.event-countdown {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.event-card.is-today .event-countdown {
+    color: var(--primary-dark);
+    font-weight: 700;
+}
+
+/* ================= PHÂN BIỆT 3 TRẠNG THÁI KỶ NIỆM TRONG THÁNG ================= */
+.event-card.is-past {
+    background: #f8fafc;
+    border-color: #e2e8f0;
+    opacity: 0.78;
+}
+
+.event-card.is-past .event-date-pill {
+    background: #e2e8f0;
+    color: #64748b;
+}
+
+.event-card.is-past .event-countdown {
+    color: #94a3b8;
+    font-weight: 500;
+}
+
+.event-card.is-upcoming .event-countdown {
+    color: var(--primary);
+    font-weight: 600;
+}
