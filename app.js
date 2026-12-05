@@ -1273,15 +1273,28 @@ async function toggleCameraTorch() {
     const track = videoStream.getVideoTracks()[0];
     if (!track) return;
 
+    const nextState = !isTorchOn;
     try {
-        const nextState = !isTorchOn;
         await track.applyConstraints({
             advanced: [{ torch: nextState }]
         });
         isTorchOn = nextState;
         updateTorchButtonUI();
     } catch (e) {
-        showToast("Thiết bị không hỗ trợ bật đèn flash trên trình duyệt này!", "error");
+        // Fallback cho một số dòng Android dùng ImageCapture API
+        try {
+            if ("ImageCapture" in window) {
+                const imageCapture = new ImageCapture(track);
+                await imageCapture.setOptions({ torch: nextState });
+                isTorchOn = nextState;
+                updateTorchButtonUI();
+                return;
+            }
+        } catch (err2) { }
+
+        showToast("Trình duyệt trên máy này không hỗ trợ bật đèn flash!", "error");
+        const torchBtn = document.getElementById("btn-toggle-torch");
+        if (torchBtn) torchBtn.style.display = "none";
     }
 }
 
@@ -1297,12 +1310,41 @@ async function startCamera() {
         video.srcObject = videoStream;
         await video.play();
 
-        // Hiển thị nút Flash khi camera sau bật; ẩn nếu dùng webcam laptop không có flash
-        const track = videoStream.getVideoTracks()[0];
-        const capabilities = (track && track.getCapabilities) ? track.getCapabilities() : null;
+        let track = videoStream.getVideoTracks()[0];
+        let capabilities = (track && track.getCapabilities) ? track.getCapabilities() : {};
+
+        // Nếu camera sau mặc định là ống kính góc rộng (không có torch), thử tìm ống kính sau chính có torch
+        if (!capabilities.torch && navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) {
+            try {
+                const devices = await navigator.mediaDevices.enumerateDevices();
+                const backCameras = devices.filter(d => d.kind === "videoinput" && /back|rear|environment/i.test(d.label));
+                for (const cam of backCameras) {
+                    if (cam.deviceId === track.getSettings().deviceId) continue;
+                    const testStream = await navigator.mediaDevices.getUserMedia({
+                        audio: false,
+                        video: { deviceId: { exact: cam.deviceId }, width: { ideal: 1280 }, height: { ideal: 720 } }
+                    });
+                    const testTrack = testStream.getVideoTracks()[0];
+                    const testCap = (testTrack && testTrack.getCapabilities) ? testTrack.getCapabilities() : {};
+                    if (testCap.torch) {
+                        videoStream.getTracks().forEach(t => t.stop());
+                        videoStream = testStream;
+                        video.srcObject = videoStream;
+                        await video.play();
+                        track = testTrack;
+                        capabilities = testCap;
+                        break;
+                    } else {
+                        testStream.getTracks().forEach(t => t.stop());
+                    }
+                }
+            } catch (e) { }
+        }
+
+        // Chỉ hiện nút Flash khi trình duyệt thực sự điều khiển được đèn flash (Android Chrome/Edge)
+        // Trên iPhone Safari (không hỗ trợ torch qua web), tự ẩn nút để tránh bấm không tác dụng
         if (torchBtn) {
-            const hasNoTorchExplicitly = capabilities && ("torch" in capabilities) && !capabilities.torch;
-            torchBtn.style.display = hasNoTorchExplicitly ? "none" : "flex";
+            torchBtn.style.display = capabilities.torch ? "flex" : "none";
         }
 
         startScanLoop();
