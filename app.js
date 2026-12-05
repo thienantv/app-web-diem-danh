@@ -1051,7 +1051,7 @@ async function submitCheckIn(targetId, isChecked) {
     }
 }
 
-/* ================= LÕI ÂM THANH QUÉT QR (TO, ĐANH & XUYÊN TIẾNG ỒN) ================= */
+/* ================= ÂM THANH CHUÔNG XÁC NHẬN HIỆN ĐẠI (VANG & HAY) ================= */
 function playBeep(type = "success") {
     try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -1060,48 +1060,66 @@ function playBeep(type = "success") {
 
         const now = sharedAudioCtx.currentTime;
 
-        // Bộ nén âm giúp tối đa hóa độ lớn loa điện thoại mà không bị vỡ/rè tiếng
+        // Bộ nén âm giúp tiếng chuông vang xa, chắc gọn và không bị rè loa
         const compressor = sharedAudioCtx.createDynamicsCompressor();
-        compressor.threshold.setValueAtTime(-10, now);
-        compressor.knee.setValueAtTime(12, now);
-        compressor.ratio.setValueAtTime(12, now);
-        compressor.attack.setValueAtTime(0.003, now);
-        compressor.release.setValueAtTime(0.15, now);
+        compressor.threshold.setValueAtTime(-8, now);
+        compressor.knee.setValueAtTime(10, now);
+        compressor.ratio.setValueAtTime(10, now);
+        compressor.attack.setValueAtTime(0.002, now);
+        compressor.release.setValueAtTime(0.2, now);
         compressor.connect(sharedAudioCtx.destination);
 
-        const playTone = (freq, startOffset, duration, waveType = "triangle", volume = 1.0) => {
-            const osc = sharedAudioCtx.createOscillator();
-            const gain = sharedAudioCtx.createGain();
+        // Hàm tạo một nốt chuông pha lê có độ ngân tự nhiên
+        const playChimeNote = (freq, startOffset, duration, volume = 0.95) => {
+            // Sóng chính tạo độ ấm và rõ
+            const oscMain = sharedAudioCtx.createOscillator();
+            // Sóng phụ gấp đôi tần số (quãng 8) tạo độ sáng lấp lánh như chuông
+            const oscHarmonic = sharedAudioCtx.createOscillator();
 
-            osc.type = waveType;
-            osc.frequency.setValueAtTime(freq, now + startOffset);
+            const gainMain = sharedAudioCtx.createGain();
+            const gainHarmonic = sharedAudioCtx.createGain();
 
-            // Giữ âm lượng tối đa trong suốt nốt rồi ngắt gọn ở 15ms cuối để tiếng "đanh"
-            gain.gain.setValueAtTime(0.01, now + startOffset);
-            gain.gain.linearRampToValueAtTime(volume, now + startOffset + 0.01);
-            gain.gain.setValueAtTime(volume, now + startOffset + duration - 0.015);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + startOffset + duration);
+            oscMain.type = "triangle";
+            oscMain.frequency.setValueAtTime(freq, now + startOffset);
 
-            osc.connect(gain);
-            gain.connect(compressor);
+            oscHarmonic.type = "sine";
+            oscHarmonic.frequency.setValueAtTime(freq * 2, now + startOffset);
 
-            osc.start(now + startOffset);
-            osc.stop(now + startOffset + duration);
+            // Đường bao âm thanh: gõ dứt khoát (attack 8ms) rồi ngân vang mượt (decay)
+            gainMain.gain.setValueAtTime(0.001, now + startOffset);
+            gainMain.gain.linearRampToValueAtTime(volume, now + startOffset + 0.008);
+            gainMain.gain.exponentialRampToValueAtTime(0.001, now + startOffset + duration);
+
+            gainHarmonic.gain.setValueAtTime(0.001, now + startOffset);
+            gainHarmonic.gain.linearRampToValueAtTime(volume * 0.35, now + startOffset + 0.006);
+            gainHarmonic.gain.exponentialRampToValueAtTime(0.001, now + startOffset + duration * 0.65);
+
+            oscMain.connect(gainMain);
+            oscHarmonic.connect(gainHarmonic);
+            gainMain.connect(compressor);
+            gainHarmonic.connect(compressor);
+
+            oscMain.start(now + startOffset);
+            oscHarmonic.start(now + startOffset);
+            oscMain.stop(now + startOffset + duration);
+            oscHarmonic.stop(now + startOffset + duration);
         };
 
         if (type === "success") {
-            // Tiếng "Tít - Tít" kép vút cao chuẩn máy quét (rất vang ở không gian rộng)
-            playTone(1650, 0, 0.085, "triangle", 1.0);
-            playTone(2200, 0.095, 0.13, "triangle", 1.0);
+            // Hợp âm Đô trưởng tăng dần (C6 -> E6 -> G6 -> C7) kiểu Apple Pay / MoMo
+            // Rất vui tai, sang trọng và xuyên qua tiếng ồn cực tốt
+            playChimeNote(1046.50, 0.00, 0.16, 0.90); // Đô 6
+            playChimeNote(1318.51, 0.06, 0.18, 0.95); // Mi 6
+            playChimeNote(1567.98, 0.12, 0.28, 1.00); // Sol 6 (ngân vang cuối)
         } else {
-            // Tiếng "Bíp trầm" 2 nhịp khi mã lỗi hoặc đã điểm danh trùng
-            playTone(420, 0, 0.11, "sawtooth", 0.85);
-            playTone(340, 0.13, 0.15, "sawtooth", 0.85);
+            // Âm báo trầm 2 nhịp "Tùng - Tùng" nhẹ nhàng nhưng rõ ràng khi trùng/lỗi
+            playChimeNote(440.00, 0.00, 0.16, 0.85); // La 4
+            playChimeNote(349.23, 0.14, 0.22, 0.85); // Pha 4
         }
     } catch (e) { }
 
     if (navigator.vibrate) {
-        navigator.vibrate(type === "success" ? [70, 40, 90] : [180]);
+        navigator.vibrate(type === "success" ? [60, 35, 80] : [160]);
     }
 }
 
