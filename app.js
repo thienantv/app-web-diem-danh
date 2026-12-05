@@ -1589,6 +1589,17 @@ function buildAttendanceMatrixHTML(historyByAct) {
     `).join("");
 }
 
+let statsLevelFilter = "ALL";
+
+function setStatsLevelFilter(level, btnEl) {
+    statsLevelFilter = level;
+    document.querySelectorAll("#stats-level-filters .filter-chip").forEach(btn => {
+        btn.classList.remove("active");
+    });
+    if (btnEl) btnEl.classList.add("active");
+    renderAllStats();
+}
+
 function renderAllStats() {
     if (!dashboardData) return;
     const kw = document.getElementById("stats-search").value.toLowerCase().trim();
@@ -1625,11 +1636,24 @@ function renderAllStats() {
         });
     });
 
-    const filtered = Object.values(memberMap).filter(m =>
-        m.fullName.toLowerCase().includes(kw)
-    );
+    const filtered = Object.values(memberMap).filter(m => {
+        const matchName = m.fullName.toLowerCase().includes(kw);
+        const matchLevel = (statsLevelFilter === "ALL") ||
+            (m.level.trim().toLowerCase() === statsLevelFilter.toLowerCase());
+        return matchName && matchLevel;
+    });
 
-    document.getElementById("all-stats-list").innerHTML = filtered.map(m => `
+    const listEl = document.getElementById("all-stats-list");
+    if (filtered.length === 0) {
+        listEl.innerHTML = `
+            <div class="card" style="text-align: center; color: var(--muted); font-size: 13px; padding: 24px 16px;">
+                Không tìm thấy thành viên nào phù hợp
+            </div>
+        `;
+        return;
+    }
+
+    listEl.innerHTML = filtered.map(m => `
         <div class="stats-member-card" onclick="openMemberStatsModal('${m.id}')">
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
                 <div style="display: flex; align-items: center; gap: 11px; min-width: 0;">

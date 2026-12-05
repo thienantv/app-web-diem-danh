@@ -1527,4 +1527,38 @@ input[type="password"]::-webkit-contacts-auto-fill-button {
     color: #78350f;
     box-shadow: 0 0 18px rgba(251, 191, 36, 0.75);
 }
+/* ================= THANH LỌC CẤP BẬC TRANG THỐNG KÊ ================= */
+.level-filter-bar {
+    display: flex;
+    gap: 7px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    margin-bottom: 12px;
+    scrollbar-width: none; /* Ẩn thanh cuộn trên Firefox */
+    -ms-overflow-style: none;
+}
 
+.level-filter-bar::-webkit-scrollbar {
+    display: none; /* Ẩn thanh cuộn trên Chrome/Safari */
+}
+
+.filter-chip {
+    padding: 6px 13px;
+    border-radius: 20px;
+    border: 1.5px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.15s ease;
+}
+
+.filter-chip.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(0, 104, 255, 0.25);
+}

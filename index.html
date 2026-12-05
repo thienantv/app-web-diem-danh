@@ -501,10 +501,20 @@
 
         <!-- TRANG 5: TỔNG HỢP LỊCH SỬ (MANAGER & ADMIN) -->
         <div id="view-stats" class="tab-view">
-            <div class="form-group" style="margin-bottom: 12px;">
+            <div class="form-group" style="margin-bottom: 10px;">
                 <input type="text" id="stats-search" class="form-control" placeholder="Tìm thành viên..."
                     oninput="renderAllStats()">
             </div>
+
+            <!-- THANH LỌC NHANH THEO CẤP BẬC -->
+            <div class="level-filter-bar" id="stats-level-filters">
+                <button type="button" class="filter-chip active" onclick="setStatsLevelFilter('ALL', this)">Tất cả</button>
+                <button type="button" class="filter-chip" onclick="setStatsLevelFilter('Dự Trưởng', this)">Dự Trưởng</button>
+                <button type="button" class="filter-chip" onclick="setStatsLevelFilter('Huynh Trưởng Cấp 1', this)">HT Cấp 1</button>
+                <button type="button" class="filter-chip" onclick="setStatsLevelFilter('Huynh Trưởng Cấp 2', this)">HT Cấp 2</button>
+                <button type="button" class="filter-chip" onclick="setStatsLevelFilter('Cựu Huynh Trưởng', this)">Cựu HT</button>
+            </div>
+
             <div id="all-stats-list"></div>
         </div>
 
