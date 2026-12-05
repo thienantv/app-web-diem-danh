@@ -128,7 +128,7 @@ function hideAppSplash() {
 }
 
 function waitForQRReady(callback) {
-    const minDelay = 800; // <--- CHỈNH THỜI GIAN GIỮ TỐI THIỂU TẠI ĐÂY (800ms = 0.8 giây)
+    const minDelay = 1000; // <--- CHỈNH THỜI GIAN GIỮ TỐI THIỂU TẠI ĐÂY (800ms = 0.8 giây)
     const startTime = Date.now();
 
     if (!currentUser || currentUser.role === "admin") {
