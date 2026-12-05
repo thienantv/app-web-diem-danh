@@ -1733,6 +1733,18 @@ body.dark-mode .smart-pass-card {
     box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
 }
 
+body.dark-mode .qr-bracket-box {
+    background: transparent;
+    padding: 6px;
+}
+
+body.dark-mode #my-qrcode {
+    background: #ffffff;
+    padding: 10px;
+    border-radius: 16px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+
 body.dark-mode .pass-divider .dashed-line {
     border-top-color: #334155;
 }
@@ -1835,3 +1847,4 @@ body.dark-mode #login-guide-modal .modal-sheet > div:last-child {
     0%, 100% { transform: scale(1); }
     50% { transform: scale(1.05); }
 }
+

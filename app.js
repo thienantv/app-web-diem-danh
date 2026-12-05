@@ -436,7 +436,7 @@ function renderQRPage() {
         colorDark: "#002060",
         colorLight: "#ffffff",
         correctLevel: QRCode.CorrectLevel.H
-    });
+    });   
 }
 
 /* ================= XUẤT & TẢI ẢNH THẺ QR ĐỘ PHÂN GIẢI CAO ================= */
