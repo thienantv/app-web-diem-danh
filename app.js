@@ -2229,7 +2229,7 @@ function renderUpcomingEvents() {
                                     ${item.member.fullName}
                                 </div>
                                 <div style="font-size: 12px; color: var(--muted); margin-top: 2px;">
-                                    ${item.saintName ? `Thánh ${item.saintName} • ` : ""}${item.member.level || "Thành viên"}
+                                    ${item.member.level || "Thành viên"}
                                 </div>
                             </div>
                         </div>
