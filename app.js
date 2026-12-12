@@ -363,6 +363,12 @@ function switchMainTab(tabId, titleText, btnEl) {
         stopCamera();
     }
 
+    if (tabId === "view-events") {
+        requestAnimationFrame(() => {
+            document.querySelectorAll(".event-fit-name").forEach(el => fitSingleLineText(el, 14.5, 11.5));
+        });
+    }
+
     const container = document.querySelector(".main-container");
     if (container) container.scrollTop = 0;
 }
@@ -2087,6 +2093,10 @@ function switchEventSubMode(mode) {
     document.getElementById("subtab-patron-btn").classList.toggle("active", mode === "patron");
     document.getElementById("events-birthday-box").style.display = (mode === "birthday") ? "block" : "none";
     document.getElementById("events-patron-box").style.display = (mode === "patron") ? "block" : "none";
+
+    requestAnimationFrame(() => {
+        document.querySelectorAll(".event-fit-name").forEach(el => fitSingleLineText(el, 14.5, 11.5));
+    });
 }
 
 function renderUpcomingEvents() {
@@ -2100,9 +2110,8 @@ function renderUpcomingEvents() {
     const currentYear = now.getFullYear();
     const currentMonth = now.getMonth() + 1; // 1 -> 12
     const todayZero = new Date(currentYear, now.getMonth(), now.getDate());
-    const lastDayOfMonth = new Date(currentYear, currentMonth, 0).getDate(); // 28, 29, 30 hoặc 31
+    const lastDayOfMonth = new Date(currentYear, currentMonth, 0).getDate();
 
-    // Cập nhật tiêu đề phụ hiển thị rõ phạm vi tháng hiện tại (01/MM - DD/MM/YYYY)
     const monthRangeLabel = `Tháng ${String(currentMonth).padStart(2, "0")}/${currentYear} (01/${String(currentMonth).padStart(2, "0")} – ${lastDayOfMonth}/${String(currentMonth).padStart(2, "0")})`;
 
     const monthBirthdays = [];
@@ -2140,21 +2149,17 @@ function renderUpcomingEvents() {
             if (mo === currentMonth && d >= 1 && d <= lastDayOfMonth) {
                 const targetDate = new Date(currentYear, currentMonth - 1, d);
                 const diffDays = Math.round((targetDate - todayZero) / (1000 * 60 * 60 * 24));
-                const words = String(m.fullName || "").trim().split(/\s+/);
-                const saintName = words.length >= 3 ? words[0] : "";
 
                 monthPatrons.push({
                     member: m,
                     dayOfMonth: d,
                     dateLabel: `${String(d).padStart(2, "0")}/${String(mo).padStart(2, "0")}`,
-                    diffDays,
-                    saintName
+                    diffDays
                 });
             }
         }
     });
 
-    // Sắp xếp theo thứ tự ngày trong tháng (từ mùng 1 đến cuối tháng)
     monthBirthdays.sort((a, b) => a.dayOfMonth - b.dayOfMonth);
     monthPatrons.sort((a, b) => a.dayOfMonth - b.dayOfMonth);
 
@@ -2166,9 +2171,32 @@ function renderUpcomingEvents() {
     const getStatusMeta = (diffDays) => {
         if (diffDays === 0) return { cls: "is-today", label: "Hôm nay!" };
         if (diffDays === 1) return { cls: "is-upcoming", label: "Ngày mai" };
-        if (diffDays > 1) return { cls: "is-upcoming", label: `Sắp tới • Còn ${diffDays} ngày` };
-        if (diffDays === -1) return { cls: "is-past", label: "Đã qua • Hôm qua" };
-        return { cls: "is-past", label: `Đã qua ${Math.abs(diffDays)} ngày` };
+        if (diffDays > 1) return { cls: "is-upcoming", label: `Còn ${diffDays} ngày` };
+        if (diffDays === -1) return { cls: "is-past", label: "Hôm qua" };
+        return { cls: "is-past", label: `Qua ${Math.abs(diffDays)} ngày` };
+    };
+
+    // Tách Tên Thánh & Họ Tên để hiển thị đầy đủ 100%, không bị cắt dấu "..."
+    const buildNameBlockHTML = (fullName) => {
+        const clean = String(fullName || "").trim();
+        const words = clean.split(/\s+/);
+        if (words.length >= 3) {
+            const saint = words[0];
+            const mainName = words.slice(1).join(" ");
+            return `
+                <div style="font-size: 11px; font-weight: 600; color: var(--primary); line-height: 1.2; margin-bottom: 1px;">
+                    ${saint}
+                </div>
+                <div class="event-fit-name" style="font-size: 14.5px; font-weight: 700; white-space: nowrap; line-height: 1.25;">
+                    ${mainName}
+                </div>
+            `;
+        }
+        return `
+            <div class="event-fit-name" style="font-size: 14.5px; font-weight: 700; white-space: nowrap; line-height: 1.25;">
+                ${clean}
+            </div>
+        `;
     };
 
     // Render danh sách Sinh nhật trong tháng
@@ -2185,21 +2213,19 @@ function renderUpcomingEvents() {
             bdayListEl.innerHTML = headerHtml + monthBirthdays.map(item => {
                 const st = getStatusMeta(item.diffDays);
                 return `
-                    <div class="event-card ${st.cls}">
-                        <div style="display: flex; align-items: center; gap: 11px; min-width: 0;">
-                            <div class="avatar-sm">${renderAvatarHTML(item.member.avatar, item.member.fullName)}</div>
-                            <div style="min-width: 0;">
-                                <div style="font-size: 14.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                                    ${item.member.fullName}
-                                </div>
-                                <div style="font-size: 12px; color: var(--muted); margin-top: 2px;">
+                    <div class="event-card ${st.cls}" style="gap: 10px;">
+                        <div style="display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1;">
+                            <div class="avatar-sm" style="flex-shrink: 0;">${renderAvatarHTML(item.member.avatar, item.member.fullName)}</div>
+                            <div style="min-width: 0; flex: 1;">
+                                ${buildNameBlockHTML(item.member.fullName)}
+                                <div style="font-size: 11.5px; color: var(--muted); margin-top: 2px; white-space: nowrap;">
                                     ${item.member.level || "Thành viên"}${item.turningAge ? ` • ${item.diffDays < 0 ? "Đã tròn" : "Tròn"} ${item.turningAge} tuổi` : ""}
                                 </div>
                             </div>
                         </div>
-                        <div class="event-date-box">
-                            <span class="event-date-pill">${item.dateLabel}</span>
-                            <span class="event-countdown">${st.label}</span>
+                        <div class="event-date-box" style="flex-shrink: 0; text-align: right;">
+                            <span class="event-date-pill" style="white-space: nowrap;">${item.dateLabel}</span>
+                            <span class="event-countdown" style="white-space: nowrap;">${st.label}</span>
                         </div>
                     </div>
                 `;
@@ -2221,27 +2247,32 @@ function renderUpcomingEvents() {
             patronListEl.innerHTML = headerHtml + monthPatrons.map(item => {
                 const st = getStatusMeta(item.diffDays);
                 return `
-                    <div class="event-card ${st.cls}">
-                        <div style="display: flex; align-items: center; gap: 11px; min-width: 0;">
-                            <div class="avatar-sm">${renderAvatarHTML(item.member.avatar, item.member.fullName)}</div>
-                            <div style="min-width: 0;">
-                                <div style="font-size: 14.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                                    ${item.member.fullName}
-                                </div>
-                                <div style="font-size: 12px; color: var(--muted); margin-top: 2px;">
+                    <div class="event-card ${st.cls}" style="gap: 10px;">
+                        <div style="display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1;">
+                            <div class="avatar-sm" style="flex-shrink: 0;">${renderAvatarHTML(item.member.avatar, item.member.fullName)}</div>
+                            <div style="min-width: 0; flex: 1;">
+                                ${buildNameBlockHTML(item.member.fullName)}
+                                <div style="font-size: 11.5px; color: var(--muted); margin-top: 2px; white-space: nowrap;">
                                     ${item.member.level || "Thành viên"}
                                 </div>
                             </div>
                         </div>
-                        <div class="event-date-box">
-                            <span class="event-date-pill">${item.dateLabel}</span>
-                            <span class="event-countdown">${st.label}</span>
+                        <div class="event-date-box" style="flex-shrink: 0; text-align: right;">
+                            <span class="event-date-pill" style="white-space: nowrap;">${item.dateLabel}</span>
+                            <span class="event-countdown" style="white-space: nowrap;">${st.label}</span>
                         </div>
                     </div>
                 `;
             }).join("");
         }
     }
+
+    // Tự động co nhẹ cỡ chữ nếu Họ & Tên vẫn dài hơn khung chứa trên màn hình nhỏ
+    requestAnimationFrame(() => {
+        document.querySelectorAll(".event-fit-name").forEach(el => {
+            fitSingleLineText(el, 14.5, 11.5);
+        });
+    });
 }
 
 /* ================= ĐÓNG / MỞ HƯỚNG DẪN TẠI MÀN HÌNH ĐĂNG NHẬP ================= */
