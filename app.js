@@ -813,7 +813,7 @@ function renderMyHistory() {
 
     // 1. Render 3 thẻ tổng số buổi ở trên cùng
     kpiEl.innerHTML = activities.map(act => {
-        const list = historyData[act] || [];
+        const list = (historyData[act] || []).filter(r => /^\d{1,2}\/\d{1,2}\/\d{4}$/.test(String(r.date || "").trim()));
         const present = list.filter(r => r.present).length;
         return `
             <div class="kpi-box">
@@ -827,7 +827,7 @@ function renderMyHistory() {
     const dateMap = {}; // { "22/11/2026": { date, dayOfWeek, status: { "HỌP": true/false, ... } } }
 
     activities.forEach(act => {
-        const list = historyData[act] || [];
+        const list = (historyData[act] || []).filter(item => /^\d{1,2}\/\d{1,2}\/\d{4}$/.test(String(item.date || "").trim()));
         list.forEach(item => {
             if (!dateMap[item.date]) {
                 dateMap[item.date] = {
@@ -1686,7 +1686,7 @@ function buildAttendanceMatrixHTML(historyByAct) {
     const dateMap = {};
 
     activities.forEach(act => {
-        const list = historyByAct[act] || [];
+        const list = (historyByAct[act] || []).filter(item => /^\d{1,2}\/\d{1,2}\/\d{4}$/.test(String(item.date || "").trim()));
         list.forEach(item => {
             if (!dateMap[item.date]) {
                 dateMap[item.date] = {
